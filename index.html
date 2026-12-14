@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Emmanuel Nettey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <div id="behind" aria-hidden="true">
+    <p class="mega on" data-word="name"><span>Emmanuel</span><span>Nettey</span></p>
+    <p class="mega" data-word="work"><span>Selected</span><span>work</span></p>
+    <p class="mega" data-word="research"><span>Research</span><span>&amp; path</span></p>
+    <p class="mega" data-word="contact"><span>Say</span><span>hello</span></p>
+  </div>
+  <canvas id="portrait"></canvas>
+
+  <nav class="nav glass" aria-label="Sections">
+    <a href="#work">Work</a>
+    <a href="#path">Path</a>
+    <a href="#research">Research</a>
+    <a href="#certs">Certificates</a>
+    <a href="#contact">Contact</a>
+    <a class="dl" href="media/cv.pdf" download>CV</a>
+  </nav>
+
+  <button class="pin glass" id="shoulder" type="button">Work</button>
+
+  <main>
+    <section class="hero" aria-label="Intro">
+      <div class="lede glass">
+        <p class="who">Emmanuel Nettey</p>
+        <p class="kicker">Accra · University of Cape Coast</p>
+        <h1>Computer science, built in public with the people around it.</h1>
+        <p>Lead organizer of GDG UCC. I make AI products, student tools, and community programmes.</p>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <h2>Work</h2>
+      <div class="stack" id="work-stack"></div>
+    </section>
+
+    <section class="section" id="path">
+      <h2>Path</h2>
+      <div class="path" id="path-list"></div>
+    </section>
+
+    <section class="section" id="research">
+      <h2>Research</h2>
+      <canvas class="particle" id="dust" width="900" height="420"></canvas>
+      <div class="path" id="research-list"></div>
+    </section>
+
+    <section class="section" id="awards">
+      <h2>Awards</h2>
+      <div class="chips" id="award-list"></div>
+    </section>
+
+    <section class="section" id="certs">
+      <h2>Certificates</h2>
+      <div class="flow" id="cert-flow"></div>
+    </section>
+
+    <section class="section" id="github">
+      <h2>GitHub</h2>
+      <button class="item glass" id="github-card" type="button" style="width:100%;text-align:left;cursor:pointer">
+        <strong>EmmanuelElikem</strong>
+        <em>github.com/EmmanuelElikem</em>
+        <p>The repositories named on the CV — tic-tac-toe, and the Oyo Afrique hackathon build — sit in a glass frame here. A live profile capture replaces this plate when the public page is available.</p>
+      </button>
+    </section>
+
+    <section class="section" id="contact">
+      <h2>Contact</h2>
+      <div class="contact-grid" id="contact-row"></div>
+    </section>
+
+    <p class="foot">Emmanuel Nerkwei Nettey · Accra · elikemx.com</p>
+  </main>
+
+  <div id="sheet" aria-hidden="true"></div>
+  <script type="module" src="js/main.js?v=hug4"></script>
+</body>
+</html>
