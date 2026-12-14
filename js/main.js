@@ -1,4 +1,4 @@
-import { startPortrait, portraitProgress, frameFit } from "./portrait.js?v=hug4";
+import { startPortrait, portraitProgress, frameFit } from "./portrait.js?v=smooth4";
 import { mountGlass, refreshGlass } from "./glass.js?v=hug2";
 
 const WHATSAPP = "";

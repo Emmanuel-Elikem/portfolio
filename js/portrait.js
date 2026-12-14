@@ -1,6 +1,6 @@
 const TOTAL = 241;
 const LOOK_BEHIND = 4;
-const LOOK_AHEAD = 22;
+const LOOK_AHEAD = 36;
 const DECODE_AT_ONCE = 4;
 
 const bitmaps = new Array(TOTAL).fill(null);
@@ -9,8 +9,6 @@ const queue = [];
 
 let target = 0;
 let shown = 0;
-let vel = 0;
-let lastTick = 0;
 let decoding = 0;
 let windowLo = 0;
 let windowHi = LOOK_AHEAD;
@@ -110,7 +108,7 @@ function requestFrame(index) {
 
 function pump() {
   while (decoding < DECODE_AT_ONCE && queue.length) {
-    const focus = Math.abs(target - shown) > 36 ? target : shown;
+    const focus = target >= shown ? Math.ceil(shown) : Math.floor(shown);
     queue.sort((a, b) => Math.abs(a - focus) - Math.abs(b - focus));
     const index = queue.shift();
     if (bitmaps[index] || !inWindow(index)) {
@@ -118,7 +116,7 @@ function pump() {
       continue;
     }
     decoding += 1;
-    decodeFrame(index).finally(() => {
+    decodeFrame(index).catch(() => {}).finally(() => {
       decoding -= 1;
       pending.delete(index);
       pump();
@@ -126,236 +124,53 @@ function pump() {
   }
 }
 
-const LUM_CUT = 24;
-const VAR_CUT = 0.35;
-const GAP = 16;
-
 const edges = new Array(TOTAL);
 
-async function matte(source) {
-  const w = source.width;
-  const h = source.height;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(source, 0, 0);
-  source.close();
-  const img = ctx.getImageData(0, 0, w, h);
-  const d = img.data;
-  const n = w * h;
-  const lum = new Uint8Array(n);
-  for (let i = 0; i < n; i++) {
-    const o = i * 4;
-    const r = d[o];
-    const g = d[o + 1];
-    const b = d[o + 2];
-    lum[i] = r > g ? (r > b ? r : b) : (g > b ? g : b);
-  }
-  const variance = new Float32Array(n);
-  for (let y = 1; y < h - 1; y++) {
-    for (let x = 1; x < w - 1; x++) {
-      let sum = 0;
-      let sum2 = 0;
-      for (let yy = y - 1; yy <= y + 1; yy++) {
-        const row = yy * w;
-        for (let xx = x - 1; xx <= x + 1; xx++) {
-          const v = lum[row + xx];
-          sum += v;
-          sum2 += v * v;
-        }
-      }
-      const mean = sum / 9;
-      variance[y * w + x] = sum2 / 9 - mean * mean;
-    }
-  }
-  const outside = new Uint8Array(n);
-  const queue = new Int32Array(n);
-  let head = 0;
-  let tail = 0;
-  const push = (i) => {
-    if (i < 0 || i >= n || outside[i]) return;
-    if (lum[i] >= LUM_CUT || variance[i] >= VAR_CUT) return;
-    outside[i] = 1;
-    queue[tail++] = i;
+const matteJobs = new Map();
+let matteSeq = 0;
+const matteWorkers = Array.from({ length: DECODE_AT_ONCE }, () => {
+  const worker = new Worker(new URL("./matte-worker.js?v=2", import.meta.url), { type: "module" });
+  const slot = { worker, busy: false };
+  worker.onmessage = (event) => {
+    const job = matteJobs.get(event.data.id);
+    if (!job) return;
+    matteJobs.delete(event.data.id);
+    slot.busy = false;
+    slot.jobId = 0;
+    if (event.data.error) job.reject(new Error(event.data.error));
+    else job.resolve(event.data);
+    pump();
   };
-  for (let x = 0; x < w; x++) {
-    push(x);
-    push((h - 1) * w + x);
-  }
-  for (let y = 0; y < h; y++) {
-    push(y * w);
-    push(y * w + w - 1);
-  }
-  while (head < tail) {
-    const i = queue[head++];
-    const x = i % w;
-    if (x > 0) push(i - 1);
-    if (x + 1 < w) push(i + 1);
-    if (i >= w) push(i - w);
-    if (i + w < n) push(i + w);
-  }
-  const solid = new Uint8Array(n);
-  for (let i = 0; i < n; i++) solid[i] = outside[i] ? 0 : 1;
-  const seen = new Uint8Array(n);
-  let bestStart = 0;
-  let bestCount = 0;
-  head = 0;
-  tail = 0;
-  for (let i = 0; i < n; i++) {
-    if (seen[i] || !solid[i]) continue;
-    seen[i] = 1;
-    queue[0] = i;
-    head = 0;
-    tail = 1;
-    let count = 0;
-    while (head < tail) {
-      const p = queue[head++];
-      count++;
-      const x = p % w;
-      const y = (p - x) / w;
-      if (x > 0 && !seen[p - 1] && solid[p - 1]) {
-        seen[p - 1] = 1;
-        queue[tail++] = p - 1;
-      }
-      if (x + 1 < w && !seen[p + 1] && solid[p + 1]) {
-        seen[p + 1] = 1;
-        queue[tail++] = p + 1;
-      }
-      if (y > 0 && !seen[p - w] && solid[p - w]) {
-        seen[p - w] = 1;
-        queue[tail++] = p - w;
-      }
-      if (y + 1 < h && !seen[p + w] && solid[p + w]) {
-        seen[p + w] = 1;
-        queue[tail++] = p + w;
-      }
+  worker.onerror = () => {
+    slot.busy = false;
+    const job = matteJobs.get(slot.jobId);
+    if (job) {
+      matteJobs.delete(slot.jobId);
+      job.reject(new Error("matte worker"));
     }
-    if (count > bestCount) {
-      bestCount = count;
-      bestStart = i;
+    slot.jobId = 0;
+    pump();
+  };
+  return slot;
+});
+
+function matte(bitmap) {
+  const slot = matteWorkers.find((item) => !item.busy);
+  if (!slot) return Promise.reject(new Error("no matte worker"));
+  slot.busy = true;
+  const id = ++matteSeq;
+  slot.jobId = id;
+  return new Promise((resolve, reject) => {
+    matteJobs.set(id, { resolve, reject });
+    try {
+      slot.worker.postMessage({ id, bitmap }, [bitmap]);
+    } catch (error) {
+      matteJobs.delete(id);
+      slot.busy = false;
+      slot.jobId = 0;
+      reject(error);
     }
-  }
-  const keep = new Uint8Array(n);
-  seen.fill(0);
-  queue[0] = bestStart;
-  head = 0;
-  tail = 1;
-  seen[bestStart] = 1;
-  keep[bestStart] = 1;
-  while (head < tail) {
-    const p = queue[head++];
-    const x = p % w;
-    const y = (p - x) / w;
-    if (x > 0 && !seen[p - 1] && solid[p - 1]) {
-      seen[p - 1] = 1;
-      keep[p - 1] = 1;
-      queue[tail++] = p - 1;
-    }
-    if (x + 1 < w && !seen[p + 1] && solid[p + 1]) {
-      seen[p + 1] = 1;
-      keep[p + 1] = 1;
-      queue[tail++] = p + 1;
-    }
-    if (y > 0 && !seen[p - w] && solid[p - w]) {
-      seen[p - w] = 1;
-      keep[p - w] = 1;
-      queue[tail++] = p - w;
-    }
-    if (y + 1 < h && !seen[p + w] && solid[p + w]) {
-      seen[p + w] = 1;
-      keep[p + w] = 1;
-      queue[tail++] = p + w;
-    }
-  }
-  for (let y = 0; y < h; y++) {
-    const row = y * w;
-    let last = -1;
-    for (let x = 0; x < w; x++) {
-      if (!keep[row + x]) continue;
-      if (last >= 0 && x - last - 1 > 0 && x - last - 1 <= GAP) {
-        for (let f = last + 1; f < x; f++) keep[row + f] = 1;
-      }
-      last = x;
-    }
-  }
-  for (let step = 0; step < 24; step++) {
-    let dropped = 0;
-    const drop = [];
-    for (let i = 0; i < n; i++) {
-      if (!keep[i] || lum[i] >= 14) continue;
-      const x = i % w;
-      let neighbors = 0;
-      if (x > 0 && keep[i - 1]) neighbors++;
-      if (x + 1 < w && keep[i + 1]) neighbors++;
-      if (i >= w && keep[i - w]) neighbors++;
-      if (i + w < n && keep[i + w]) neighbors++;
-      if (neighbors <= 2) drop.push(i);
-    }
-    for (let k = 0; k < drop.length; k++) {
-      keep[drop[k]] = 0;
-      dropped++;
-    }
-    if (dropped < 40) break;
-  }
-  const grown = new Uint8Array(n);
-  for (let y = 0; y < h; y++) {
-    const row = y * w;
-    for (let x = 0; x < w; x++) {
-      if (!keep[row + x]) continue;
-      const y0 = y > 0 ? y - 1 : 0;
-      const y1 = y + 1 < h ? y + 1 : h - 1;
-      const x0 = x > 0 ? x - 1 : 0;
-      const x1 = x + 1 < w ? x + 1 : w - 1;
-      for (let yy = y0; yy <= y1; yy++) {
-        const r = yy * w;
-        for (let xx = x0; xx <= x1; xx++) grown[r + xx] = 1;
-      }
-    }
-  }
-  const left = new Int16Array(h);
-  const right = new Int16Array(h);
-  left.fill(-1);
-  right.fill(-1);
-  for (let y = 0; y < h; y++) {
-    const row = y * w;
-    for (let x = 0; x < w; x++) {
-      const i = row + x;
-      d[i * 4 + 3] = grown[i] ? 255 : 0;
-      if (!grown[i]) continue;
-      if (left[y] < 0) left[y] = x;
-      right[y] = x;
-    }
-  }
-  const smoothR = new Int16Array(h);
-  for (let y = 0; y < h; y++) {
-    const vals = [];
-    const y0 = Math.max(0, y - 14);
-    const y1 = Math.min(h - 1, y + 14);
-    for (let k = y0; k <= y1; k++) {
-      if (right[k] >= 0) vals.push(right[k]);
-    }
-    if (!vals.length) continue;
-    vals.sort((a, b) => a - b);
-    smoothR[y] = vals[vals.length >> 1];
-  }
-  for (let y = 0; y < h; y++) {
-    if (right[y] < 0 || smoothR[y] <= 0) continue;
-    const cap = smoothR[y] + 8;
-    if (right[y] <= cap) continue;
-    const row = y * w;
-    for (let x = cap + 1; x <= right[y]; x++) {
-      if (lum[row + x] < 22) d[(row + x) * 4 + 3] = 0;
-    }
-    let hi = -1;
-    for (let x = left[y]; x < w; x++) {
-      if (d[(row + x) * 4 + 3]) hi = x;
-    }
-    right[y] = hi;
-  }
-  ctx.putImageData(img, 0, 0);
-  const bitmap = await createImageBitmap(canvas);
-  return { bitmap, left, right, w, h };
+  });
 }
 
 async function decodeFrame(index) {
@@ -378,15 +193,9 @@ async function decodeFrame(index) {
 }
 
 function schedule() {
-  const gap = Math.abs(target - shown);
-  if (gap > 36) {
-    windowLo = Math.max(0, Math.floor(target) - 2);
-    windowHi = Math.min(TOTAL - 1, Math.ceil(target) + 10);
-  } else {
-    const forward = target >= shown;
-    windowLo = Math.max(0, Math.floor(shown) - (forward ? LOOK_BEHIND : LOOK_AHEAD));
-    windowHi = Math.min(TOTAL - 1, Math.ceil(shown) + (forward ? LOOK_AHEAD : LOOK_BEHIND));
-  }
+  const forward = target >= shown;
+  windowLo = Math.max(0, Math.floor(shown) - (forward ? LOOK_BEHIND : LOOK_AHEAD));
+  windowHi = Math.min(TOTAL - 1, Math.ceil(shown) + (forward ? LOOK_AHEAD : LOOK_BEHIND));
   for (let i = windowLo; i <= windowHi; i++) requestFrame(i);
   const keepLo = Math.floor(shown) - 3;
   const keepHi = Math.ceil(shown) + 3;
@@ -401,11 +210,6 @@ function schedule() {
       if (uploadedB === i) uploadedB = -1;
     }
   }
-}
-
-function canShow(value) {
-  const clamped = Math.min(TOTAL - 1, Math.max(0, value));
-  return !!(bitmaps[Math.floor(clamped)] && bitmaps[Math.ceil(clamped)]);
 }
 
 function gate(from, to) {
@@ -471,30 +275,11 @@ function paint(canvas) {
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
-function frame(now) {
-  const dt = lastTick ? Math.min(0.05, (now - lastTick) / 1000) : 0.016;
-  lastTick = now;
+function frame() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   const progress = max > 0 ? window.scrollY / max : 0;
   target = progress * (TOTAL - 1);
-  const gap = Math.abs(target - shown);
-  if (gap > 36 && canShow(target)) {
-    shown = target;
-    vel = 0;
-  } else {
-    const k = 70;
-    const damp = 2 * Math.sqrt(k);
-    vel += (target - shown) * k * dt;
-    vel *= Math.exp(-damp * dt);
-    let desired = shown + vel * dt;
-    if (Math.abs(target - desired) < 0.0015 && Math.abs(vel) < 0.04) {
-      desired = target;
-      vel = 0;
-    }
-    const next = gate(shown, desired);
-    if (next === shown && Math.abs(desired - shown) > 0.02) vel *= 0.4;
-    shown = next;
-  }
+  shown = gate(shown, target);
   schedule();
   paint(document.getElementById("portrait"));
   occludeType();
