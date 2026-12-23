@@ -1,0 +1,118 @@
+body.admin [hidden] { display: none !important; }
+
+body.admin main.admin-main {
+  width: min(920px, calc(100% - 24px));
+  margin: 0 auto;
+  padding: 28px 0 48px;
+}
+
+.login, .panel-block, .item-card {
+  border-radius: 44px;
+}
+
+.login {
+  padding: 24px 20px;
+  max-width: 420px;
+}
+
+.login h1, .admin-bar h1, .panel-block h2, .item-card h3 {
+  font-family: var(--display);
+  letter-spacing: -0.04em;
+}
+
+.login h1, .admin-bar h1 { margin: 8px 0 18px; }
+
+.login form, .fields, .item-card {
+  display: grid;
+  gap: 12px;
+}
+
+.login label, .fields label, .item-card label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.login input, .fields input, .fields textarea, .item-card input, .item-card textarea, .item-card select {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  font: inherit;
+}
+
+.fields textarea, .item-card textarea, .styled-text textarea { min-height: 96px; resize: vertical; }
+
+.styled-text { display: grid; gap: 8px; }
+
+.type-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.styled-text label, .type-row label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.styled-text input, .styled-text textarea, .styled-text select, .type-row input, .type-row select {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  font: inherit;
+}
+
+.admin-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.panel-block {
+  padding: 18px;
+  margin: 16px 0;
+}
+
+.panel-block h2 { margin: 0 0 14px; font-size: 28px; }
+
+.item-card { padding: 14px; background: rgba(255, 255, 255, 0.03); }
+
+.item-head, .row-actions, .toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.item-head h3 { margin: 0; font-size: 20px; }
+
+.row-actions { flex-wrap: wrap; }
+
+.status { min-height: 1.4em; color: var(--muted); }
+
+.preview {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 18px;
+  background: #050505;
+}
+
+.toggle input { width: 20px; height: 20px; min-height: 20px; }
+
+@media (min-width: 768px) {
+  .fields.two { grid-template-columns: 1fr 1fr; }
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin · Emmanuel Nettey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <header class="top glass">
+    <a class="brand" href="/">Emmanuel Nettey</a>
+    <div class="top-actions">
+      <a class="cv glass" href="/">View site</a>
+      <button class="btn glass" id="logout" type="button" hidden>Log out</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="login glass" id="login">
+      <p class="mono">Admin</p>
+      <h1>Sign in</h1>
+      <form id="login-form">
+        <label>
+          Password
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn glass" type="submit">Enter</button>
+        <p class="status" id="login-status"></p>
+      </form>
+    </section>
+
+    <section id="editor" hidden>
+      <div class="admin-bar">
+        <h1>Site editor</h1>
+        <button class="btn glass" id="save" type="button">Save</button>
+      </div>
+      <p class="status" id="save-status"></p>
+      <div id="panels"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

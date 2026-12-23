@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node --check server.js",
-    "lint": "node --check server.js && node --check js/main.js && node --check js/portrait.js && node --check js/matte-worker.js && node --check js/glass.js"
+    "lint": "node --check server.js && node --check js/main.js && node --check js/admin.js && node --check js/portrait.js && node --check js/glass.js && node --check js/hero.js && node --check js/tableball.js"
   },
   "dependencies": {
     "express": "^5.3.0"

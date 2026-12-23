@@ -1,0 +1,1206 @@
+{
+  "profile": {
+    "name": "Emmanuel Nettey",
+    "kicker": "Accra \u00b7 University of Cape Coast",
+    "lede": "Computer Science student, Lead Organizer of GDG UCC, and builder of AI products, student tools, and community programmes.",
+    "email": "leunammeyetten@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/emmanuel-nettey",
+    "github": "https://github.com/EmmanuelElikem",
+    "site": "https://elikemx.com",
+    "cv": "media/cv.pdf",
+    "whatsapp": "",
+    "styles": {
+      "name": {
+        "size": "",
+        "align": "center"
+      },
+      "kicker": {
+        "size": "",
+        "align": "center"
+      },
+      "lede": {
+        "size": "",
+        "align": "center"
+      }
+    }
+  },
+  "copy": {
+    "workKicker": "Personal",
+    "work": "Selected work",
+    "experience": "Experience",
+    "stack": "Stack",
+    "research": "Research",
+    "certs": "Certificates",
+    "play": "Tableball"
+  },
+  "type": {
+    "workKicker": {
+      "size": "",
+      "align": "center"
+    },
+    "work": {
+      "size": "",
+      "align": "center"
+    },
+    "experience": {
+      "size": "",
+      "align": "center"
+    },
+    "stack": {
+      "size": "",
+      "align": "center"
+    },
+    "research": {
+      "size": "",
+      "align": "center"
+    },
+    "certs": {
+      "size": "",
+      "align": "center"
+    },
+    "play": {
+      "size": "",
+      "align": "center"
+    }
+  },
+  "proof": [
+    {
+      "kicker": "Community",
+      "title": "GDG UCC",
+      "text": "Lead Organizer of the University of Cape Coast chapter, after a year as Technical Lead."
+    },
+    {
+      "kicker": "Products",
+      "title": "AI for access",
+      "text": "Voice tools, campus apps, and health agents built for people who need the phone to meet them halfway."
+    },
+    {
+      "kicker": "Selected",
+      "title": "",
+      "text": "Selected projects",
+      "stat": true
+    },
+    {
+      "kicker": "Research",
+      "title": "Forum paper",
+      "text": "Presented an AI urban-planning framework for Ghana at the China\u2013Africa Urban Development Forum."
+    }
+  ],
+  "work": [
+    {
+      "id": "kasa",
+      "visible": true,
+      "title": "Kasa AI",
+      "text": "A hands-free Android voice overlay so blind and low-vision Ghanaians can use a phone by voice. First runner-up, SpaceX Hackathon 2026.",
+      "body": "Kasa is Twi for speak. Built with Hilt, an AccessibilityService, MediaProjection for screen understanding, and CameraX. Voice tools cover calling, opening apps including MoMo, WhatsApp actions, and describing what is on screen. Designed with disability co-design. Twi, Ga, and Ewe are on the roadmap.",
+      "chips": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Gemini Live"
+      ],
+      "href": "",
+      "github": "",
+      "shot": "",
+      "mark": "voice",
+      "styles": {
+        "title": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        },
+        "body": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "src",
+      "visible": true,
+      "title": "UCC SRC App",
+      "text": "The university\u2019s student app. It reached number one in Education on the Ghana App Store within 48 hours.",
+      "body": "Social feed, GPA planning, class reminders, hostel finder, SRC announcements, a concerns board, bookstore, timetables, library access, and NK AI, a campus assistant. Built with Claude Code in the workflow.",
+      "chips": [
+        "iOS",
+        "Android",
+        "NK AI"
+      ],
+      "href": "https://uccsrcapp.com",
+      "github": "",
+      "shot": "media/shots/src.png",
+      "mark": "campus",
+      "styles": {
+        "title": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        },
+        "body": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "oyo",
+      "visible": true,
+      "title": "Oyo Afrique",
+      "text": "An AI-assisted inventory system with demand forecasting, alerts, and spreadsheet import. Hackathon winner, 2025.",
+      "body": "SMS and email alerts, CSV import and export, and forecasting so a shop can see demand before the shelf is empty.",
+      "chips": [
+        "React",
+        "Tailwind",
+        "PHP"
+      ],
+      "href": "https://github.com/Sector-Zero/oyo-hackathon-project",
+      "github": "https://github.com/Sector-Zero/oyo-hackathon-project",
+      "shot": "",
+      "mark": "grid",
+      "styles": {
+        "title": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        },
+        "body": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "memoarr",
+      "visible": true,
+      "title": "Memoarr",
+      "text": "Scheduling, agendas, ticketing, and attendee insight for events.",
+      "body": "An event platform with AI scheduling, agenda generation, attendee insights, ticketing, and SEO.",
+      "chips": [
+        "Next.js",
+        "TypeScript",
+        "MUI"
+      ],
+      "href": "https://memoarr.com",
+      "github": "",
+      "shot": "media/shots/memoarr.png",
+      "mark": "event",
+      "styles": {
+        "title": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        },
+        "body": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "internship",
+      "visible": true,
+      "title": "Internship With Elikem",
+      "text": "A one-page site for intern applications, with client-side validation and serverless email forwarding.",
+      "body": "Built in August 2025 as a personal application site.",
+      "chips": [
+        "React",
+        "TypeScript"
+      ],
+      "href": "https://internship-with-elikem.netlify.app",
+      "github": "",
+      "shot": "media/shots/internship.png",
+      "mark": "campus",
+      "styles": {
+        "title": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        },
+        "body": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "weather",
+      "visible": true,
+      "title": "Elikem Weather App",
+      "text": "A weather dashboard with a city search, geolocation, and a five-day forecast.",
+      "body": "Learning project from July 2025. Integrates a weather API and a responsive layout.",
+      "chips": [
+        "React",
+        "TypeScript",
+        "MUI"
+      ],
+      "href": "https://elikem-weatherapp.netlify.app",
+      "github": "",
+      "shot": "media/shots/weather.png",
+      "mark": "grid",
+      "styles": {
+        "title": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        },
+        "body": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "datapadi",
+      "visible": true,
+      "title": "DataPadi Shop",
+      "text": "An automated data-bundle purchasing platform with real-time orders and Paystack payments.",
+      "body": "Built an automated data-bundle purchasing platform using JavaScript and REST APIs. Integrated a wholesale API for real-time orders and Paystack for payments.",
+      "chips": [
+        "JavaScript",
+        "REST APIs",
+        "Paystack"
+      ],
+      "href": "",
+      "github": "",
+      "shot": "",
+      "mark": "shop",
+      "styles": {
+        "title": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        },
+        "body": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "campus-shop",
+      "visible": true,
+      "title": "Campus Shopping App",
+      "text": "A responsive marketplace front-end with a Django backend and API integrations.",
+      "body": "Developed a responsive front-end with React and Tailwind for a marketplace. Implemented Django for the backend services, and API integrations.",
+      "chips": [
+        "React",
+        "Tailwind",
+        "Django"
+      ],
+      "href": "",
+      "github": "",
+      "shot": "",
+      "mark": "shop",
+      "styles": {
+        "title": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        },
+        "body": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "ip-blueprint",
+      "visible": true,
+      "title": "IP Blueprint Platform",
+      "text": "An affiliate marketing and freelancing app with payments and a mentorship system.",
+      "body": "Built affiliate marketing and freelancing app with JavaScript, Paystack API, PostgreSQL. Included payments and mentorship system.",
+      "chips": [
+        "JavaScript",
+        "Paystack",
+        "PostgreSQL"
+      ],
+      "href": "",
+      "github": "",
+      "shot": "",
+      "mark": "grid",
+      "styles": {
+        "title": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        },
+        "body": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "tictactoe",
+      "visible": true,
+      "title": "Web Tic-Tac-Toe",
+      "text": "An interactive tic-tac-toe game using HTML, CSS, JavaScript, and DOM manipulation.",
+      "body": "Developed interactive tic-tac-toe game using HTML, CSS, JavaScript, and DOM manipulation.",
+      "chips": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "href": "https://github.com/EmmanuelElikem/tik-tak-toe",
+      "github": "https://github.com/EmmanuelElikem/tik-tak-toe",
+      "shot": "",
+      "mark": "grid",
+      "styles": {
+        "title": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        },
+        "body": {
+          "size": "",
+          "align": ""
+        }
+      }
+    }
+  ],
+  "experience": [
+    {
+      "id": "gdg-lead",
+      "role": "Lead Organizer",
+      "org": "GDG UCC \u00b7 Cape Coast, Ghana",
+      "dates": "Sep 2026 \u2014 present",
+      "text": "Leading the chapter with six leads and a co-organizer. Planning the year\u2019s programmes and building the team in the open.",
+      "chips": [
+        "Leadership",
+        "Events",
+        "Community"
+      ],
+      "logo": "media/logos/gdg.png",
+      "mark": "",
+      "href": "",
+      "image": "",
+      "bullets": [
+        "Lead the chapter for the current academic year, working with a core team of six leads and a co-organizer.",
+        "Plan the chapter's events and programmes, and build the core team through collaborative planning."
+      ],
+      "styles": {
+        "role": {
+          "size": "",
+          "align": ""
+        },
+        "org": {
+          "size": "",
+          "align": ""
+        },
+        "dates": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "gdg-tech",
+      "role": "Technical Lead",
+      "org": "GDG UCC \u00b7 Cape Coast, Ghana",
+      "dates": "Aug 2025 \u2014 Aug 2026",
+      "text": "Hands-on workshops, mentoring in software engineering and AI, and hackathons with the other community leads.",
+      "chips": [
+        "Workshops",
+        "Mentoring",
+        "AI"
+      ],
+      "logo": "media/logos/gdg.png",
+      "mark": "",
+      "href": "",
+      "image": "",
+      "bullets": [
+        "Led technical initiatives and hands-on coding workshops for a growing campus developer community.",
+        "Mentored students in software engineering and AI integration, helping peers build practical technical skills.",
+        "Collaborated with other community leads to organize hackathons, technical talks, and student-focused technology activities."
+      ],
+      "styles": {
+        "role": {
+          "size": "",
+          "align": ""
+        },
+        "org": {
+          "size": "",
+          "align": ""
+        },
+        "dates": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "tst",
+      "role": "Full-stack developer",
+      "org": "TST IT Agency \u00b7 Remote",
+      "dates": "Jul 2025 \u2014 Feb 2026",
+      "text": "React, Next.js, and PHP products. REST APIs between the interface and the server.",
+      "chips": [
+        "React",
+        "Next.js",
+        "PHP",
+        "REST"
+      ],
+      "logo": "",
+      "mark": "TST",
+      "href": "",
+      "image": "",
+      "bullets": [
+        "Developed and maintained full-stack web applications using React, Next.js, and PHP.",
+        "Collaborated with design and product teams to translate requirements into scalable technical solutions.",
+        "Designed, implemented, and consumed RESTful APIs for front-end and back-end communication."
+      ],
+      "styles": {
+        "role": {
+          "size": "",
+          "align": ""
+        },
+        "org": {
+          "size": "",
+          "align": ""
+        },
+        "dates": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "gra",
+      "role": "Network engineer intern",
+      "org": "Ghana Revenue Authority \u00b7 Accra, Ghana",
+      "dates": "Mar 2025 \u2014 Apr 2025",
+      "text": "Routers, switches, and firewalls, with documentation for new deployments and a hand in keeping internal services up.",
+      "chips": [
+        "Networks",
+        "Firewalls",
+        "Docs"
+      ],
+      "logo": "media/logos/gra.png",
+      "mark": "",
+      "href": "",
+      "image": "",
+      "bullets": [
+        "Configured and monitored routers, switches, and firewalls, supporting 99% uptime of internal services.",
+        "Developed network diagrams and technical documentation for new deployments.",
+        "Assisted in troubleshooting connectivity issues, reducing ticket resolution time."
+      ],
+      "styles": {
+        "role": {
+          "size": "",
+          "align": ""
+        },
+        "org": {
+          "size": "",
+          "align": ""
+        },
+        "dates": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "headstarter",
+      "role": "Software engineer intern",
+      "org": "Headstarter Ghana \u00b7 Remote",
+      "dates": "Jan 2025 \u2014 Mar 2025",
+      "text": "A portfolio in React and Next.js, and a Node chatbot on OpenAI for live guidance.",
+      "chips": [
+        "React",
+        "Next.js",
+        "OpenAI"
+      ],
+      "logo": "media/logos/headstarter.jpg",
+      "mark": "",
+      "href": "",
+      "image": "",
+      "bullets": [
+        "Developed a responsive personal portfolio website using React and Next.js.",
+        "Built an AI chatbot using Node.js and OpenAI's API to provide real-time user guidance."
+      ],
+      "styles": {
+        "role": {
+          "size": "",
+          "align": ""
+        },
+        "org": {
+          "size": "",
+          "align": ""
+        },
+        "dates": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "spacex",
+      "role": "Volunteer, event organizing",
+      "org": "SpaceX Ghana Meetup \u00b7 Ghana",
+      "dates": "Sep 2026",
+      "text": "Helped run a builders\u2019 meetup with Yash Gaitonde, alongside chapter lead Yaw Antwi Owusu.",
+      "chips": [
+        "Events",
+        "Community"
+      ],
+      "logo": "",
+      "mark": "SX",
+      "href": "",
+      "image": "",
+      "bullets": [
+        "Supported the organisation and programme of a community meetup for developers and builders, featuring Yash Gaitonde, the engineer behind the platform's AI memory feature.",
+        "Helped coordinate the event alongside the SpaceX Ghana Lead, Yaw Antwi Owusu, and connected with builders showcasing projects built with AI coding tools."
+      ],
+      "styles": {
+        "role": {
+          "size": "",
+          "align": ""
+        },
+        "org": {
+          "size": "",
+          "align": ""
+        },
+        "dates": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "ucc",
+      "role": "Student",
+      "org": "University of Cape Coast \u00b7 Cape Coast, Ghana",
+      "dates": "BSc Computer Science \u00b7 2027",
+      "text": "Computer Science student. Coursework includes data structures, algorithms, software engineering, and deep learning.",
+      "chips": [
+        "Algorithms",
+        "Software Engineering",
+        "Deep Learning"
+      ],
+      "logo": "media/logos/ucc.png",
+      "mark": "",
+      "href": "",
+      "image": "",
+      "bullets": [
+        "BSc. Computer Science, expected graduation August 2027.",
+        "Relevant coursework: Data Structures, Algorithms, Software Engineering, Deep Learning."
+      ],
+      "styles": {
+        "role": {
+          "size": "",
+          "align": ""
+        },
+        "org": {
+          "size": "",
+          "align": ""
+        },
+        "dates": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        }
+      }
+    }
+  ],
+  "research": [
+    {
+      "id": "urban",
+      "role": "Urban planning, with AI",
+      "org": "China\u2013Africa Urban Development Forum \u00b7 Dec 2026",
+      "dates": "Paper SR1-02",
+      "text": "Co-authored and presented \u201cAn Artificial Intelligence-Driven Urban Planning Decision Support Framework for Ghana\u201d at UCC.",
+      "chips": [
+        "Random Forest",
+        "GIS",
+        "NSGA-II"
+      ],
+      "logo": "",
+      "mark": "AI",
+      "href": "",
+      "image": "",
+      "bullets": [
+        "A six-step open-data path for Cape Coast: land cover, growth to 2035, suitability, and scenario scores a planner can actually use.",
+        "Random Forest land-cover classification in Google Earth Engine, CA-Markov urban growth simulation to 2035, AHP-weighted GIS suitability analysis, and NSGA-II multi-objective scenario optimisation."
+      ],
+      "styles": {
+        "role": {
+          "size": "",
+          "align": ""
+        },
+        "org": {
+          "size": "",
+          "align": ""
+        },
+        "dates": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "id": "waste",
+      "role": "Smarter waste routes",
+      "org": "Routledge chapter \u00b7 forthcoming Dec 2026",
+      "dates": "Waste-to-Wallet",
+      "text": "\u201cOptimizing Urban Waste Collection via Hybrid AI Models.\u201d A Bi-LSTM with attention forecasts bin levels at 95.4% accuracy.",
+      "chips": [
+        "Bi-LSTM",
+        "Attention",
+        "Forecasting"
+      ],
+      "logo": "",
+      "mark": "ML",
+      "href": "",
+      "image": "",
+      "bullets": [
+        "Developed the technical implementation for the Waste-to-Wallet system using a Bi-LSTM neural network with an Attention Mechanism.",
+        "Next step is camera classification of organic and plastic waste."
+      ],
+      "styles": {
+        "role": {
+          "size": "",
+          "align": ""
+        },
+        "org": {
+          "size": "",
+          "align": ""
+        },
+        "dates": {
+          "size": "",
+          "align": ""
+        },
+        "text": {
+          "size": "",
+          "align": ""
+        }
+      }
+    }
+  ],
+  "stack": [
+    {
+      "label": "Languages",
+      "items": [
+        {
+          "name": "JavaScript",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "TypeScript",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Python",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "PHP",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "C++",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Kotlin",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kotlin/kotlin-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "HTML",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        }
+      ],
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "label": "Frameworks",
+      "items": [
+        {
+          "name": "React",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Next.js",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Node.js",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Django",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/django/django-plain.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Jetpack Compose",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jetpackcompose/jetpackcompose-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        }
+      ],
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "label": "Styling",
+      "items": [
+        {
+          "name": "Tailwind CSS",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "CSS3",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Material-UI",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/materialui/materialui-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        }
+      ],
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "label": "Data & Backend",
+      "items": [
+        {
+          "name": "PostgreSQL",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "MySQL",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "XAMPP",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apache/apache-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        }
+      ],
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "label": "Tooling",
+      "items": [
+        {
+          "name": "Git",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Vite",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitejs/vitejs-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Cursor",
+          "icon": "",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Claude Code",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/anthropic/anthropic-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        }
+      ],
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "label": "Platforms",
+      "items": [
+        {
+          "name": "Netlify",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/netlify/netlify-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "GitHub",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Android",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/android/android-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        }
+      ],
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "label": "AI Model Platforms",
+      "items": [
+        {
+          "name": "Google Gemini",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "OpenAI",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/openai/openai-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Claude",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/anthropic/anthropic-original.svg",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        },
+        {
+          "name": "Grok Build",
+          "icon": "",
+          "styles": {
+            "name": {
+              "size": "",
+              "align": ""
+            }
+          }
+        }
+      ],
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    }
+  ],
+  "certs": [
+    {
+      "src": "media/certs/page-1.jpg",
+      "label": "Google AI Professional",
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "src": "media/certs/page-2.jpg",
+      "label": "Google AI \u00b7 02",
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "src": "media/certs/page-3.jpg",
+      "label": "Google AI \u00b7 03",
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "src": "media/certs/page-4.jpg",
+      "label": "Google AI \u00b7 04",
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "src": "media/certs/page-5.jpg",
+      "label": "Google AI \u00b7 05",
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "src": "media/certs/page-6.jpg",
+      "label": "Google AI \u00b7 06",
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "src": "media/certs/page-7.jpg",
+      "label": "Google AI \u00b7 07",
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "src": "media/certs/page-8.jpg",
+      "label": "Google AI \u00b7 08",
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    },
+    {
+      "src": "media/certs/page-9.jpg",
+      "label": "Google AI \u00b7 09",
+      "styles": {
+        "label": {
+          "size": "",
+          "align": ""
+        }
+      }
+    }
+  ],
+  "tableball": {
+    "line1": "AS I BUILD",
+    "line2": "I CREATE",
+    "size1": 8,
+    "size2": 6
+  }
+}

@@ -147,7 +147,7 @@ function glassImages(fullW, fullH, radius, round, needMap) {
       const sd = field.sd;
       if (sd > half || sd < -(reach + 2)) continue;
       const highlightBand = band(sd, 1);
-      const line = band(sd, device);
+      const line = band(sd, Math.max(device, 1.35));
       const inner = -sd - 1;
       const glow = inner <= 0 ? 0 : Math.pow(sat(1 - inner / reach), 1.4);
       const vertical = Math.abs(field.ny);
@@ -155,7 +155,8 @@ function glassImages(fullW, fullH, radius, round, needMap) {
       const diffuseDir = Math.pow(sat((vertical - cosDiffuse) / (1 - cosDiffuse)), 1.25);
       const specAmount = directional * highlightBand;
       const diffuse = diffuseDir * 0.6 * glow;
-      const highlight = sat(specAmount * 0.82 + diffuse * 0.55);
+      const rim = sat(line * 0.92);
+      const highlight = sat(specAmount * 0.82 + diffuse * 0.55 + rim);
       const shade = sat(line * darkShade) * (1 - highlight);
       const alpha = highlight + shade;
       if (alpha <= 0) continue;
@@ -281,7 +282,10 @@ async function fit(el) {
 
   const inside = nested(el);
   el.classList.toggle("lq-nested", inside);
-  el.style.cornerShape = "round";
+  el.style.cornerShape = squircle ? "squircle" : "round";
+  el.querySelectorAll(":scope > .lq-layer").forEach((layer) => {
+    layer.style.cornerShape = el.style.cornerShape;
+  });
 
   const images = glassImages(w, h, radius, round, chromium && !inside);
   if (generations.get(el) !== gen) return;

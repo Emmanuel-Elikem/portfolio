@@ -124,55 +124,6 @@ function pump() {
   }
 }
 
-const edges = new Array(TOTAL);
-
-const matteJobs = new Map();
-let matteSeq = 0;
-const matteWorkers = Array.from({ length: DECODE_AT_ONCE }, () => {
-  const worker = new Worker(new URL("./matte-worker.js?v=2", import.meta.url), { type: "module" });
-  const slot = { worker, busy: false };
-  worker.onmessage = (event) => {
-    const job = matteJobs.get(event.data.id);
-    if (!job) return;
-    matteJobs.delete(event.data.id);
-    slot.busy = false;
-    slot.jobId = 0;
-    if (event.data.error) job.reject(new Error(event.data.error));
-    else job.resolve(event.data);
-    pump();
-  };
-  worker.onerror = () => {
-    slot.busy = false;
-    const job = matteJobs.get(slot.jobId);
-    if (job) {
-      matteJobs.delete(slot.jobId);
-      job.reject(new Error("matte worker"));
-    }
-    slot.jobId = 0;
-    pump();
-  };
-  return slot;
-});
-
-function matte(bitmap) {
-  const slot = matteWorkers.find((item) => !item.busy);
-  if (!slot) return Promise.reject(new Error("no matte worker"));
-  slot.busy = true;
-  const id = ++matteSeq;
-  slot.jobId = id;
-  return new Promise((resolve, reject) => {
-    matteJobs.set(id, { resolve, reject });
-    try {
-      slot.worker.postMessage({ id, bitmap }, [bitmap]);
-    } catch (error) {
-      matteJobs.delete(id);
-      slot.busy = false;
-      slot.jobId = 0;
-      reject(error);
-    }
-  });
-}
-
 async function decodeFrame(index) {
   const response = await fetch(src(index));
   if (!response.ok || !inWindow(index)) return;
@@ -183,13 +134,7 @@ async function decodeFrame(index) {
     raw.close();
     return;
   }
-  const cut = await matte(raw);
-  if (!inWindow(index) || bitmaps[index]) {
-    cut.bitmap.close();
-    return;
-  }
-  bitmaps[index] = cut.bitmap;
-  edges[index] = cut;
+  bitmaps[index] = raw;
 }
 
 function schedule() {
@@ -205,7 +150,6 @@ function schedule() {
     if (!keep) {
       bitmaps[i].close();
       bitmaps[i] = null;
-      edges[i] = null;
       if (uploadedA === i) uploadedA = -1;
       if (uploadedB === i) uploadedB = -1;
     }
@@ -282,49 +226,7 @@ function frame() {
   shown = gate(shown, target);
   schedule();
   paint(document.getElementById("portrait"));
-  occludeType();
   requestAnimationFrame(frame);
-}
-
-function occludeType() {
-  const edge = edges[Math.round(shown)];
-  const megas = document.querySelectorAll(".mega");
-  if (!edge) return;
-  const fit = frameFit(window.innerWidth, window.innerHeight);
-  megas.forEach((mega) => {
-    const spans = mega.querySelectorAll("span");
-    spans.forEach((span, index) => {
-      const rect = span.getBoundingClientRect();
-      if (rect.width < 8) {
-        span.style.clipPath = "";
-        return;
-      }
-      const mid = rect.top + rect.height * 0.5;
-      const fy = ((mid - fit.y) / fit.h) * edge.h;
-      const y0 = Math.max(0, Math.floor(fy) - 24);
-      const y1 = Math.min(edge.h - 1, Math.ceil(fy) + 24);
-      let minL = 99999;
-      let maxR = -1;
-      for (let y = y0; y <= y1; y++) {
-        if (edge.left[y] < 0) continue;
-        if (edge.left[y] < minL) minL = edge.left[y];
-        if (edge.right[y] > maxR) maxR = edge.right[y];
-      }
-      if (maxR < 0) {
-        span.style.clipPath = "";
-        return;
-      }
-      const screenL = fit.x + (minL / edge.w) * fit.w;
-      const screenR = fit.x + (maxR / edge.w) * fit.w;
-      if (index === 0) {
-        const inset = rect.right - screenL;
-        span.style.clipPath = inset > 1 ? "inset(0 " + inset + "px 0 0)" : "";
-      } else {
-        const inset = screenR - rect.left;
-        span.style.clipPath = inset > 1 ? "inset(0 0 0 " + inset + "px)" : "";
-      }
-    });
-  });
 }
 
 export function frameFit(viewW, viewH) {

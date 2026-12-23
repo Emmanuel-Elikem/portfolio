@@ -1,97 +1,14 @@
-import { startPortrait, portraitProgress, frameFit } from "./portrait.js?v=smooth4";
-import { mountGlass, refreshGlass } from "./glass.js?v=hug2";
+import { startPortrait } from "./portrait.js?v=frames";
+import { mountGlass, refreshGlass } from "./glass.js?v=onerim";
+import { startHeroCode } from "./hero.js?v=clear";
+import { startTableball } from "./tableball.js?v=pads";
 
-const WHATSAPP = "";
-
-const projects = [
-  {
-    n: "01",
-    title: "Kasa AI",
-    meta: "First runner-up · 2026",
-    text: "A hands-free Android voice overlay so blind and low-vision Ghanaians can use a phone by voice. Kasa is Twi for speak.",
-    chips: ["Kotlin", "Jetpack Compose", "Gemini Live"],
-    body: "Built with Hilt, an AccessibilityService, MediaProjection for screen understanding, and CameraX. Voice tools cover calling, opening apps including MoMo, WhatsApp actions, and describing what is on screen. Designed with disability co-design. Twi, Ga, and Ewe are on the roadmap.",
-    mark: "voice",
-  },
-  {
-    n: "02",
-    title: "MediQ",
-    meta: "Team lead · 2026",
-    text: "An AI healthcare app for finding and booking specialist doctors in Ghana, including where connectivity is thin.",
-    chips: ["Mobile", "SMS agent", "Offline-first"],
-    body: "Specialist discovery, appointment booking, local languages (Twi, Ga, Hausa, Ewe), a one-tap SOS button, and a symptom checker for low-connectivity use. Qura, the health agent, answers over SMS through Africa's Talking so people without a smartphone still get guidance.",
-    href: "https://vimeo.com/1171532252",
-    link: "Watch the film",
-    mark: "care",
-  },
-  {
-    n: "03",
-    title: "UCC SRC App",
-    meta: "Official student app · 2026",
-    text: "The university’s student app. It reached number one in Education on the Ghana App Store within 48 hours.",
-    chips: ["iOS", "Android", "NK AI"],
-    body: "Social feed, GPA planning, class reminders, hostel finder, SRC announcements, a concerns board, bookstore, timetables, library access, and NK AI, a campus assistant.",
-    href: "https://uccsrcapp.com",
-    link: "uccsrcapp.com",
-    mark: "campus",
-  },
-  {
-    n: "04",
-    title: "Oyo Afrique",
-    meta: "Hackathon winner · 2025",
-    text: "An AI-assisted inventory system with demand forecasting, alerts, and spreadsheet import.",
-    chips: ["React", "Tailwind", "PHP"],
-    body: "SMS and email alerts, CSV import and export, and forecasting so a shop can see demand before the shelf is empty.",
-    href: "https://github.com/Sector-Zero/oyo-hackathon-project",
-    link: "Repository",
-    mark: "grid",
-  },
-  {
-    n: "05",
-    title: "Memoarr",
-    meta: "Event platform · 2025",
-    text: "Scheduling, agendas, ticketing, and attendee insight for events.",
-    chips: ["Next.js", "TypeScript", "MUI"],
-    body: "An event platform with AI scheduling, agenda generation, attendee insights, ticketing, and SEO.",
-    href: "https://memoarr.com",
-    link: "memoarr.com",
-    mark: "event",
-  },
-  {
-    n: "06",
-    title: "Sellzan",
-    meta: "Social commerce · 2026",
-    text: "Discover, share, and buy inside a social feed.",
-    chips: ["Product", "Play Store"],
-    body: "A social commerce app where products live in the feed rather than a separate catalogue.",
-    href: "https://sellzan.site",
-    link: "sellzan.site",
-    mark: "shop",
-  },
-];
-
-const path = [
-  ["Lead Organizer, GDG UCC", "Sep 2026 — present", "Leading the chapter with six leads and a co-organizer. Planning the year’s programmes and building the team in the open."],
-  ["Technical Lead, GDG UCC", "Aug 2025 — Aug 2026", "Hands-on workshops, mentoring in software engineering and AI, and hackathons with the other community leads."],
-  ["Full-stack developer, TST IT Agency", "Jul 2025 — Feb 2026", "React, Next.js, and PHP products. REST APIs between the interface and the server."],
-  ["Network engineer intern, Ghana Revenue Authority", "Mar 2025 — Apr 2025", "Routers, switches, and firewalls, with documentation for new deployments and a hand in keeping internal services up."],
-  ["Software engineer intern, Headstarter Ghana", "Jan 2025 — Mar 2025", "A portfolio in React and Next.js, and a Node chatbot on OpenAI for live guidance."],
-  ["Volunteer, SpaceX Ghana Meetup", "Sep 2026", "Helped run a builders’ meetup with Yash Gaitonde, alongside chapter lead Yaw Antwi Owusu."],
-];
-
-const papers = [
-  ["Urban planning, with AI", "China–Africa Urban Development Forum · Dec 2026", "Co-authored and presented “An Artificial Intelligence-Driven Urban Planning Decision Support Framework for Ghana” (SR1-02) at UCC. A six-step open-data path for Cape Coast: land cover, growth to 2035, suitability, and scenario scores a planner can actually use."],
-  ["Smarter waste routes", "Routledge chapter · forthcoming Dec 2026", "“Optimizing Urban Waste Collection via Hybrid AI Models.” A Bi-LSTM with attention forecasts bin levels at 95.4% accuracy for Waste-to-Wallet. Next step is camera classification of organic and plastic waste."],
-];
-
-const awards = [
-  "First runner-up · SpaceX Hackathon 2026",
-  "Winner · Oyo Afrique Hackathon 2025",
-  "Winner · National STEMPLAST 2023",
-  "Presenter · China–Africa Urban Forum 2026",
-  "Google AI Professional Certificate",
-  "BSc Computer Science · UCC · 2027",
-];
+const ICONS = {
+  github: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8a9.5 9.5 0 0 1 2.5.34c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.86v2.76c0 .26.18.58.69.48A10 10 0 0 0 12 2z"/></svg>`,
+  mail: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5L4 8V6l8 5 8-5z"/></svg>`,
+  linkedin: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.94 8.5H3.56V20h3.38V8.5zM5.25 3.5A1.96 1.96 0 1 0 5.26 7.4 1.96 1.96 0 0 0 5.25 3.5zM20.44 20h-3.37v-5.6c0-1.33-.03-3.05-1.86-3.05-1.86 0-2.15 1.45-2.15 2.95V20H9.69V8.5h3.23v1.57h.05c.45-.85 1.55-1.75 3.19-1.75 3.41 0 4.04 2.25 4.04 5.17V20z"/></svg>`,
+  link: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10.6 13.4a1 1 0 0 1 0-1.4l3-3a3 3 0 1 1 4.24 4.24l-1.7 1.7a1 1 0 1 1-1.42-1.42l1.7-1.7a1 1 0 1 0-1.42-1.42l-3 3a1 1 0 0 1-1.4 0zm2.8-2.8a1 1 0 0 1 0 1.4l-3 3a3 3 0 1 1-4.24-4.24l1.7-1.7A1 1 0 1 1 9.28 10l-1.7 1.7a1 1 0 1 0 1.42 1.42l3-3a1 1 0 0 1 1.4 0z"/></svg>`,
+};
 
 const marks = {
   voice: `<svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="white" stroke-opacity="0.8" stroke-width="1.2">${Array.from({ length: 48 }, (_, i) => {
@@ -106,67 +23,169 @@ const marks = {
   shop: `<svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg"><path d="M120 70 H250 L230 140 H140 Z" fill="none" stroke="white" stroke-opacity=".8"/><circle cx="155" cy="152" r="6" fill="white"/><circle cx="215" cy="152" r="6" fill="white"/><path d="M320 90 H470 M320 110 H440 M320 130 H400" stroke="white" stroke-opacity=".6"/></svg>`,
 };
 
-function glassCard(project) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "card glass reveal";
-  button.innerHTML = `
-    <div class="card-top"><span class="index">${project.n}</span><span class="meta">${project.meta}</span></div>
-    <h3>${project.title}</h3>
-    <p>${project.text}</p>
-    <div class="plate">${marks[project.mark]}</div>
-    <div class="chips">${project.chips.map((chip) => `<span class="chip glass">${chip}</span>`).join("")}</div>
-  `;
-  button.addEventListener("click", () => openSheet(button, "expand", projectSheet(project)));
-  return button;
+function styleOf(owner, key) {
+  return (owner && owner.styles && owner.styles[key]) || {};
+}
+
+function styleAttr(style) {
+  const parts = ["white-space:pre-line"];
+  if (style && style.size) parts.push("font-size:" + Number(style.size) + "px");
+  if (style && style.align) parts.push("text-align:" + style.align);
+  return parts.join(";");
+}
+
+function applyStyle(el, style) {
+  if (!el) return;
+  el.style.whiteSpace = "pre-line";
+  if (style && style.size) el.style.fontSize = Number(style.size) + "px";
+  else el.style.fontSize = "";
+  if (style && style.align) {
+    el.style.textAlign = style.align;
+    if (el.classList.contains("kicker") || el.classList.contains("hero-actions")) {
+      el.style.justifyContent = style.align === "right" ? "flex-end" : style.align === "left" ? "flex-start" : "center";
+    }
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[ch]));
+}
+
+function socials(root, profile) {
+  const links = [
+    ["GitHub", profile.github, ICONS.github],
+    ["Email", "mailto:" + profile.email, ICONS.mail],
+    ["LinkedIn", profile.linkedin, ICONS.linkedin],
+  ];
+  if (profile.whatsapp) links.push(["WhatsApp", "https://wa.me/" + profile.whatsapp, ICONS.link]);
+  root.innerHTML = "";
+  links.forEach(([label, href, icon]) => {
+    if (!href) return;
+    const a = document.createElement("a");
+    a.className = "icon-btn glass";
+    a.href = href;
+    a.setAttribute("aria-label", label);
+    a.innerHTML = icon;
+    if (href.startsWith("http")) {
+      a.target = "_blank";
+      a.rel = "noreferrer";
+    }
+    root.appendChild(a);
+  });
+}
+
+function plate(project) {
+  if (project.shot) return `<img src="${escapeHtml(project.shot)}" alt="${escapeHtml(project.title)}">`;
+  return marks[project.mark] || marks.grid;
+}
+
+function fillWork(projects) {
+  const root = document.getElementById("work-grid");
+  root.innerHTML = "";
+  projects.filter((project) => project.visible !== false).forEach((project) => {
+    const card = document.createElement("article");
+    card.className = "work-card glass reveal";
+    const live = project.href ? `<a class="icon-btn" href="${escapeHtml(project.href)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(project.title)} link">${ICONS.link}</a>` : "";
+    const git = project.github && project.github !== project.href ? `<a class="icon-btn" href="${escapeHtml(project.github)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(project.title)} GitHub">${ICONS.github}</a>` : "";
+    card.innerHTML = `
+      <div class="work-top">
+        <h3 style="${styleAttr(styleOf(project, "title"))}">${escapeHtml(project.title)}</h3>
+        <div class="work-links">${live}${git}</div>
+      </div>
+      <button class="shot" type="button">${plate(project)}</button>
+      <p style="${styleAttr(styleOf(project, "text"))}">${escapeHtml(project.text)}</p>
+    `;
+    card.querySelector(".shot").addEventListener("click", () => openSheet(card, "expand", projectSheet(project)));
+    card.querySelector("h3").addEventListener("click", () => openSheet(card, "expand", projectSheet(project)));
+    root.appendChild(card);
+  });
 }
 
 function projectSheet(project) {
-  const link = project.href ? `<a class="pill glass" href="${project.href}" target="_blank" rel="noreferrer">${project.link}</a>` : "";
+  const link = project.href ? `<a class="btn glass" href="${escapeHtml(project.href)}" target="_blank" rel="noreferrer">Open</a>` : "";
   return `
-    <div class="row"><span class="meta">${project.meta}</span><button class="close glass" type="button" data-close>Close</button></div>
-    <h3>${project.title}</h3>
-    <p class="copy">${project.body}</p>
-    <div class="chips">${project.chips.map((chip) => `<span class="chip glass">${chip}</span>`).join("")}</div>
-    <div class="contact-grid" style="margin-top:18px">${link}</div>
+    <div class="row"><span class="mono">${escapeHtml((project.chips && project.chips[0]) || "Project")}</span><button class="close glass" type="button" data-close>Close</button></div>
+    <h3 style="${styleAttr(styleOf(project, "title"))}">${escapeHtml(project.title)}</h3>
+    <div class="sheet-shot">${plate(project)}</div>
+    <p class="copy" style="${styleAttr(styleOf(project, "body"))}">${escapeHtml(project.body)}</p>
+    <div class="chips">${(project.chips || []).map((chip) => `<span class="chip">${escapeHtml(chip)}</span>`).join("")}</div>
+    <div class="hero-actions" style="margin-top:18px">${link}</div>
   `;
 }
 
-function fillList(id, rows) {
+function logoBlock(item) {
+  const src = item.image || item.logo;
+  if (src) return `<span class="logo"><img src="${escapeHtml(src)}" alt=""></span>`;
+  return `<span class="logo mark">${escapeHtml(item.mark || "•")}</span>`;
+}
+
+function fillCards(id, rows, mode) {
   const root = document.getElementById(id);
-  rows.forEach((row, index) => {
-    const el = document.createElement("article");
-    el.className = "item glass reveal";
-    el.style.animationDelay = (index * 0.05) + "s";
-    el.innerHTML = `<strong>${row[0]}</strong><em>${row[1]}</em><p>${row[2]}</p>`;
-    root.appendChild(el);
+  root.innerHTML = "";
+  rows.forEach((item) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "exp-card glass reveal";
+    button.innerHTML = `
+      ${logoBlock(item)}
+      <span class="exp-copy">
+        <strong style="${styleAttr(styleOf(item, "role"))}">${escapeHtml(item.role)}</strong>
+        <em style="${styleAttr(styleOf(item, "org"))}">${escapeHtml(item.org)}</em>
+        <span class="mono" style="${styleAttr(styleOf(item, "dates"))}">${escapeHtml(item.dates)}</span>
+        <span class="blurb" style="${styleAttr(styleOf(item, "text"))}">${escapeHtml(item.text)}</span>
+        <span class="chips">${(item.chips || []).map((chip) => `<span class="chip">${escapeHtml(chip)}</span>`).join("")}</span>
+      </span>
+    `;
+    button.addEventListener("click", () => openSheet(button, mode, detailSheet(item)));
+    root.appendChild(button);
   });
 }
 
-function fillAwards() {
-  const root = document.getElementById("award-list");
-  awards.forEach((award) => {
-    const el = document.createElement("span");
-    el.className = "chip glass";
-    el.textContent = award;
-    root.appendChild(el);
+function detailSheet(item) {
+  const photo = item.image ? `<img class="sheet-photo" src="${escapeHtml(item.image)}" alt="">` : "";
+  const link = item.href ? `<a class="btn glass" href="${escapeHtml(item.href)}" target="_blank" rel="noreferrer">Open</a>` : "";
+  return `
+    <div class="row"><span class="mono">${escapeHtml(item.org)}</span><button class="close glass" type="button" data-close>Close</button></div>
+    <div class="detail-head">${logoBlock(item)}<div><h3 style="${styleAttr(styleOf(item, "role"))}">${escapeHtml(item.role)}</h3><p class="mono" style="${styleAttr(styleOf(item, "dates"))}">${escapeHtml(item.dates)}</p></div></div>
+    ${photo}
+    <p class="copy" style="${styleAttr(styleOf(item, "text"))}">${escapeHtml(item.text)}</p>
+    <ul class="bullets">${(item.bullets || []).map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>
+    <div class="chips">${(item.chips || []).map((chip) => `<span class="chip">${escapeHtml(chip)}</span>`).join("")}</div>
+    <div class="hero-actions" style="margin-top:18px">${link}</div>
+  `;
+}
+
+function fillStack(stack) {
+  const root = document.getElementById("stack-list");
+  root.innerHTML = "";
+  stack.forEach((group) => {
+    const row = document.createElement("div");
+    row.className = "stack-row glass reveal";
+    row.innerHTML = `<h3 style="${styleAttr(styleOf(group, "label"))}">${escapeHtml(group.label)}</h3><ul>${(group.items || []).map((item) => `<li><span class="chip">${item.icon ? `<img src="${escapeHtml(item.icon)}" alt="">` : ""}${escapeHtml(item.name)}</span></li>`).join("")}</ul>`;
+    root.appendChild(row);
   });
 }
 
-function fillCerts() {
+function fillCerts(certs) {
   const root = document.getElementById("cert-flow");
-  for (let i = 1; i <= 9; i++) {
+  root.innerHTML = "";
+  certs.forEach((cert) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "cert glass";
-    const label = i === 1 ? "Google AI Professional" : "Google AI · 0" + i;
-    button.innerHTML = `<img src="media/certs/page-${i}.jpg" alt="${label}">` + `<span>${label}</span>`;
+    button.innerHTML = `<img src="${escapeHtml(cert.src)}" alt="${escapeHtml(cert.label)}">` + `<span style="${styleAttr(styleOf(cert, "label"))}">${escapeHtml(cert.label)}</span>`;
     button.addEventListener("click", () => openSheet(button, "iris", `
-      <div class="row"><span class="meta">${label}</span><button class="close glass" type="button" data-close>Close</button></div>
-      <img src="media/certs/page-${i}.jpg" alt="${label}" style="width:100%;border-radius:18px;margin-top:14px;filter:grayscale(1)">
+      <div class="row"><span class="mono">${escapeHtml(cert.label)}</span><button class="close glass" type="button" data-close>Close</button></div>
+      <img src="${escapeHtml(cert.src)}" alt="${escapeHtml(cert.label)}" style="width:100%;border-radius:28px;margin-top:14px">
     `));
     root.appendChild(button);
-  }
+  });
   let drag = null;
   root.addEventListener("pointerdown", (event) => {
     drag = { x: event.clientX, left: root.scrollLeft };
@@ -178,42 +197,6 @@ function fillCerts() {
   window.addEventListener("pointerup", () => { drag = null; });
 }
 
-function fillContact() {
-  const root = document.getElementById("contact-row");
-  const links = [
-    ["Email", "mailto:leunammeyetten@gmail.com"],
-    ["LinkedIn", "https://www.linkedin.com/in/emmanuel-nettey"],
-    ["Download CV", "media/cv.pdf"],
-    ["Portfolio", "https://elikemx.com"],
-  ];
-  if (WHATSAPP) links.splice(2, 0, ["WhatsApp", "https://wa.me/" + WHATSAPP]);
-  else links.splice(2, 0, ["WhatsApp", "mailto:leunammeyetten@gmail.com?subject=WhatsApp"]);
-  links.forEach(([label, href], index) => {
-    const a = document.createElement("a");
-    a.className = "pill glass";
-    a.href = href;
-    a.textContent = label;
-    if (href.startsWith("http")) {
-      a.target = "_blank";
-      a.rel = "noreferrer";
-    }
-    if (label === "Download CV") a.setAttribute("download", "");
-    const mode = index % 2 === 0 ? "rise" : "expand";
-    a.addEventListener("click", (event) => {
-      if (label === "WhatsApp" && !WHATSAPP) return;
-      if (label === "Email" || label === "Download CV" || label === "WhatsApp") return;
-      event.preventDefault();
-      openSheet(a, mode, `
-        <div class="row"><span class="meta">${label}</span><button class="close glass" type="button" data-close>Close</button></div>
-        <h3>${label}</h3>
-        <p class="copy">This opens ${label} for Emmanuel Nettey.</p>
-        <div class="contact-grid" style="margin-top:18px"><a class="pill glass" href="${href}" target="_blank" rel="noreferrer">Continue</a></div>
-      `);
-    });
-    root.appendChild(a);
-  });
-}
-
 const sheet = document.getElementById("sheet");
 
 function openSheet(from, mode, html) {
@@ -221,9 +204,7 @@ function openSheet(from, mode, html) {
   const ox = rect.left + rect.width / 2;
   const oy = rect.top + rect.height / 2;
   const portrait = document.getElementById("portrait");
-  const behind = document.getElementById("behind");
   portrait.style.transformOrigin = ox + "px " + oy + "px";
-  behind.style.transformOrigin = ox + "px " + oy + "px";
   document.body.classList.add("locked", "zoomed");
   sheet.className = "open " + mode;
   sheet.setAttribute("aria-hidden", "false");
@@ -262,88 +243,117 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeSheet();
 });
 
-function placeShoulder() {
-  const pin = document.getElementById("shoulder");
-  const t = portraitProgress();
-  const hero = window.scrollY < window.innerHeight * 0.42;
-  pin.classList.toggle("show", hero);
-  const nx = 0.56 + t * 0.05;
-  const ny = 0.63 + Math.sin(t * Math.PI) * 0.02;
-  const fit = frameFit(window.innerWidth, window.innerHeight);
-  const x = fit.x + nx * fit.w;
-  const y = fit.y + ny * fit.h;
-  pin.style.left = x + "px";
-  pin.style.top = y + "px";
-}
-
-document.getElementById("shoulder").addEventListener("click", () => {
-  openSheet(document.getElementById("shoulder"), "expand", projectSheet(projects[0]));
-});
-
-function trackWords() {
-  const y = window.scrollY;
-  const name = y < window.innerHeight * 0.85;
-  const work = y >= window.innerHeight * 0.7 && y < document.getElementById("path").offsetTop - 80;
-  const researchTop = document.getElementById("research").offsetTop;
-  const contactTop = document.getElementById("contact").offsetTop;
-  const research = y >= researchTop - 200 && y < contactTop - 120;
-  const contact = y >= contactTop - 200;
-  document.querySelector('[data-word="name"]').classList.toggle("on", name);
-  document.querySelector('[data-word="work"]').classList.toggle("on", work && !name);
-  document.querySelector('[data-word="research"]').classList.toggle("on", research);
-  document.querySelector('[data-word="contact"]').classList.toggle("on", contact);
-  placeShoulder();
-}
-
-function dust() {
-  const canvas = document.getElementById("dust");
-  const ctx = canvas.getContext("2d");
-  const dots = Array.from({ length: 180 }, (_, i) => ({
-    a: Math.random() * Math.PI * 2,
-    r: 40 + Math.random() * 120,
-    s: 0.004 + Math.random() * 0.01,
-    side: i < 90 ? -1 : 1,
-    y: 0.35 + Math.random() * 0.3,
-  }));
-  function tick() {
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    dots.forEach((dot) => {
-      dot.a += dot.s;
-      const cx = w * (dot.side < 0 ? 0.38 : 0.62);
-      const x = cx + Math.cos(dot.a) * dot.r * dot.side * 0.35 + dot.side * 30;
-      const y = h * dot.y + Math.sin(dot.a * 1.4) * 28;
-      ctx.fillStyle = "rgba(255,255,255," + (0.25 + Math.sin(dot.a) * 0.2) + ")";
-      ctx.fillRect(x, y, 1.6, 1.6);
+function setupNav() {
+  const menu = document.getElementById("menu");
+  const panel = document.getElementById("mobile-nav");
+  menu.addEventListener("click", () => {
+    const open = panel.hasAttribute("hidden");
+    panel.toggleAttribute("hidden", !open);
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) refreshGlass(panel);
+  });
+  panel.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      panel.setAttribute("hidden", "");
+      menu.setAttribute("aria-expanded", "false");
     });
-    requestAnimationFrame(tick);
-  }
-  tick();
+  });
 }
 
-projects.forEach((project) => document.getElementById("work-stack").appendChild(glassCard(project)));
-fillList("path-list", path);
-fillList("research-list", papers);
-fillAwards();
-fillCerts();
-fillContact();
-dust();
+function setupHeroWindow() {
+  const title = document.getElementById("window-title");
+  const desktop = window.matchMedia("(min-width: 768px)");
+  const sync = () => {
+    title.textContent = desktop.matches ? "kasa.ts" : "portrait.jpg";
+  };
+  sync();
+  desktop.addEventListener("change", sync);
+  startHeroCode(document.getElementById("hero-code"));
+}
 
-document.getElementById("github-card").addEventListener("click", (event) => {
-  openSheet(event.currentTarget, "rise", `
-    <div class="row"><span class="meta">GitHub</span><button class="close glass" type="button" data-close>Close</button></div>
-    <h3>EmmanuelElikem</h3>
-    <p class="copy">The CV lists github.com/EmmanuelElikem/tik-tak-toe and github.com/Sector-Zero/oyo-hackathon-project. This frame is the profile plate. A screenshot of the live GitHub page drops in here when that page is public.</p>
-    <div class="contact-grid" style="margin-top:18px">
-      <a class="pill glass" href="https://github.com/EmmanuelElikem/tik-tak-toe" target="_blank" rel="noreferrer">Tic-tac-toe</a>
-      <a class="pill glass" href="https://github.com/Sector-Zero/oyo-hackathon-project" target="_blank" rel="noreferrer">Oyo Afrique</a>
-    </div>
-  `);
-});
+function setupPlay(tableball) {
+  const frame = document.getElementById("play-frame");
+  const toggle = document.getElementById("play-toggle");
+  const game = startTableball(document.getElementById("tableball"), tableball);
+  const desktop = window.matchMedia("(min-width: 768px)");
+  const sync = () => {
+    if (desktop.matches) {
+      frame.classList.add("on");
+      game.play();
+    } else if (!frame.classList.contains("on")) {
+      game.stop();
+    }
+  };
+  toggle.addEventListener("click", () => {
+    const open = !frame.classList.contains("on");
+    frame.classList.toggle("on", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Hide" : "Play";
+    if (open) game.play();
+    else game.stop();
+  });
+  desktop.addEventListener("change", sync);
+  sync();
+}
 
-mountGlass(document.body);
-startPortrait();
-trackWords();
-window.addEventListener("scroll", trackWords, { passive: true });
-window.addEventListener("resize", placeShoulder);
+function applyCopy(site) {
+  const copy = site.copy || {};
+  const type = site.type || {};
+  const set = (id, text, style) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    applyStyle(el, style);
+  };
+  set("work-kicker", copy.workKicker || "Personal", type.workKicker);
+  set("work-heading", copy.work || "Selected work", type.work);
+  set("experience-heading", copy.experience || "Experience", type.experience);
+  set("stack-heading", copy.stack || "Stack", type.stack);
+  set("research-heading", copy.research || "Research", type.research);
+  set("certs-heading", copy.certs || "Certificates", type.certs);
+  set("play-heading", copy.play || "Tableball", type.play);
+}
+
+function applyProfile(profile) {
+  document.title = profile.name;
+  document.querySelectorAll(".brand").forEach((el) => {
+    el.textContent = profile.name;
+    applyStyle(el, styleOf(profile, "name"));
+  });
+  document.getElementById("hero-kicker").textContent = profile.kicker;
+  applyStyle(document.getElementById("hero-kicker"), styleOf(profile, "kicker"));
+  applyStyle(document.querySelector(".kicker"), styleOf(profile, "kicker"));
+  document.getElementById("hero-name").textContent = profile.name;
+  applyStyle(document.getElementById("hero-name"), styleOf(profile, "name"));
+  document.getElementById("hero-lede").textContent = profile.lede;
+  applyStyle(document.getElementById("hero-lede"), styleOf(profile, "lede"));
+  document.getElementById("hero-cv").href = profile.cv;
+  document.querySelector(".top .cv").href = profile.cv;
+  document.querySelector('#mobile-nav a[download]').href = profile.cv;
+  const mail = document.querySelector(".foot a");
+  mail.href = "mailto:" + profile.email;
+  mail.textContent = profile.email;
+  const copy = document.querySelector(".copyr");
+  if (copy) copy.textContent = "© 2026 · " + (profile.site || "").replace(/^https?:\/\//, "");
+}
+
+async function boot() {
+  const response = await fetch("/api/site", { cache: "no-store" });
+  const site = await response.json();
+  applyProfile(site.profile);
+  applyCopy(site);
+  socials(document.getElementById("hero-socials"), site.profile);
+  socials(document.getElementById("foot-socials"), site.profile);
+  fillWork(site.work || []);
+  fillCards("exp-grid", site.experience || [], "rise");
+  fillCards("research-list", site.research || [], "expand");
+  fillStack(site.stack || []);
+  fillCerts(site.certs || []);
+  setupNav();
+  setupHeroWindow();
+  setupPlay(site.tableball || { line1: "AS I BUILD", line2: "I CREATE" });
+  mountGlass(document.body);
+  startPortrait();
+}
+
+boot();

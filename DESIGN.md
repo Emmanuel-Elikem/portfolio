@@ -1,110 +1,67 @@
 # Design theme
 
-Portfolio for Emmanuel Nerkwei Nettey. Black and white, liquid glass on every surface, with a scroll-scrubbed portrait behind the type. Visuals come before decoration. Mobile is the primary screen. Desktop keeps the same scene, with more room beside the portrait.
+Portfolio for Emmanuel Nerkwei Nettey. Black page, liquid glass chrome, and a scroll-scrubbed portrait behind the type. Content images keep their colour. The page layout follows a single-column portfolio: sticky header, hero with a Mac-style window, selected work, experience, stack, then Tableball. Mobile is the primary screen.
 
 ## Layers
 
 Paint in this order. Do not collapse them into one layer.
 
 1. Solid black page.
-2. Giant silver type, fixed, behind the person. The letters stay readable on the black and disappear where the body covers them.
-3. Portrait canvas, fixed, full viewport. The black of each frame is keyed out so the type shows through. The person is always in front of that type.
-4. Glass interface in front of the portrait: navigation, cards, certificates, sheets. Clicks pass through the canvas.
+2. Portrait canvas, fixed, full viewport. Each frame is drawn as shot, including its black background. Do not key, cut out, or recolour the frames.
+3. Glass interface in front of the portrait: header, cards, certificates, sheets, the hero window, Tableball. Clicks pass through the canvas.
 
-The portrait is the background for the whole scroll, not a hero video that ends. As the page moves, the frames move. Section words (the name, then work, research, contact) crossfade behind him.
+The portrait is the background for the whole scroll, not a hero video that ends. As the page moves, the frames move. Keep that scrub light: decode the jpeg and draw it. Do not run a cutout, a worker matte, or type behind the head.
 
 ## Portrait frames
 
 - Source frames live in `frames/`, named `ezgif-frame-001.jpg` upward, 1920×1080, black background.
-- The first delivery is 240 frames and is not the full clip. More frames will be dropped into the same folder. Keep the count in `js/portrait.js` (`TOTAL`) easy to raise. Do not redesign the page when the count changes.
+- Keep the count in `js/portrait.js` (`TOTAL`) easy to raise. Do not redesign the page when the count changes.
 - Scrub with scroll. Ease the displayed frame toward the scroll target, and crossfade adjacent frames. Do not flash black while a frame is still decoding.
-- The frames are not recoloured, and the cutout does not grow a thick fringe around the body. The edge sits on the real outline of the face, the shirt, and the hands.
-- A word on the left stays visible until it meets that outline. From there, the rest of that word is hidden, including across any black on the skin. A separate word on the right can show once it is clear of the far side.
-- Controls use one rounded rectangle. The fill, the rim, and the label share that same corner. There is no second shape behind the text, and the corners are not capsules.
+- Draw the original frames. Do not erase the black background or hide type behind the face.
 
 ## Liquid glass
 
 Every control, card, certificate, and sheet is glass. Flat colour blocks are not an alternative.
 
-What the references actually show:
-
-- A thick clear rim. The bend lives in the bezel, the way Apple’s Liquid Glass does, not in a flat blur.
+- A thick clear rim. The bend lives in the bezel.
 - Very little fill. The portrait should still read through the body of the glass.
-- A fixed highlight along the top and bottom edges, baked from a light above. Nothing follows the pointer.
-- Every glass surface has rounded corners, about 20px, including the nav, cards, intro, certificates, and sheets. Hover does not change the corner into a capsule.
+- One line rim around the whole pane, including the left and right sides and the squircle corners, with a stronger highlight along the top and bottom from a light above. Nothing follows the pointer.
+- Every glass surface has squircle corners, about 44px, ultra rounded without becoming a capsule. The rim follows that same squircle. Hover does not change the corner into a capsule.
 - Text on glass must stay readable. Chips and labels stay flat. A control nested inside a glass sheet does not run a second backdrop filter.
 
-The surface is the refraction model from `@liqui-design/glass` (the Liqui kernel): a squircle bezel, a displacement map with horizontal shift in red and vertical shift in blue, frost blur under that map, then a dark tint and a baked rim. Chromium applies it with `backdrop-filter`. Safari and Firefox keep the blur, the tint, and the rim. The site is not a React app, so the kernel is implemented in `js/glass.js` rather than mounted as `<LiquiGlass>`. Never let a broken filter turn a card into a muddy rectangle.
+The surface is the refraction model from `@liqui-design/glass` (the Liqui kernel), implemented in `js/glass.js`.
 
 ## Type
 
-- Display and section titles: Instrument Serif, italic, tight tracking, silver gradient on the giant words (`#fff` to `#8a8a90`).
-- Interface: Outfit, small, often uppercase with wide tracking for labels.
-- The palette is black, white, and grey only. No accent colour.
+- Display and section titles: Syne, tight tracking.
+- Interface: Geist.
+- Labels, dates, and the hero window: Geist Mono.
+- The background and the glass chrome stay black, white, and grey. Certificates, logos, screenshots, stack icons, photographs, and the Mac window animation keep their colour.
 
-The giant name is the signature. On a phone the two words stack and center so the face cuts through them. On a wide screen they sit on either side, “Emmanuel” left and “Nettey” right, and the body covers the inner edges.
+## Layout
+
+- Sticky glass header: name, Work, Experience, Stack, Resume. On a phone the links sit behind a menu.
+- Hero: name, Accra · University of Cape Coast, and the lede sit on the page, not inside a glass card, and they are centred. The Mac-style window sits below the name, centred, on every width. The window body is slightly transparent, with no grid, so the portrait still reads through it. On a phone the window shows a still from the portrait frames. From 768px the window plays a coloured pipeline animation related to Kasa AI.
+- A two-column work grid with a screenshot or line drawing in each card.
+- Experience cards open a glass sheet with the Resume bullets. The SpaceX Ghana Meetup card can hold a LinkedIn post URL and a photo.
+- Stack is grouped rows of tools from the Resume, plus Cursor, Claude Code, and Grok Build.
+- Research and certificates stay on the page, restyled to the same cards.
+- Tableball is a canvas game: a ball and four paddles break two lines of pixel letters, defaulting to `AS I BUILD` and `I CREATE`. The left and right paddles move up and down. The top and bottom paddles move left and right. Each paddle tracks the ball so the ball meets a bar at every edge. A hit letter stays as an ash mark so the phrase remains readable. The play field is slightly transparent so the portrait still reads through it. On a phone it stays behind Play.
 
 ## Motion
 
-Scroll, click, and drag should feel physical. Do not use one transition for everything.
-
-- Scroll settles glass in: a short rise, a little scale, blur clearing, radius tightening.
-- Opening a project grows from the card (expand) and the portrait scales toward that point, as if the page zooms into the glass and into the shoulder or the card together.
+- Opening a project or experience card zooms the portrait toward that point and grows a glass sheet.
 - Certificates open with an iris.
-- Contact and GitHub rise from below, the way a squircle grows taller before it settles.
-- The certificate row drags sideways, scroll-snap, like a stack of cards sliding past.
-- The shoulder control, labeled Work, sits on the collar in image space and moves with the full frame. It is only there while the intro is on screen. Activating it scrolls to the work and opens the first piece with the zoom.
 - Respect `prefers-reduced-motion`: keep the frames and the glass, drop the travel.
-
-Zoom is one of the transitions, not the only one.
-
-## Mobile and desktop
-
-Most people will use a phone. Build the phone layout first, then give the wide screen more air. Do not ship a desktop page that merely shrinks.
-
-Phone:
-
-- The portrait stays full screen, keyed, and scrubbed. The name still passes behind the face.
-- On a phone, show the entire frame, including the hands. Fit it to the screen width so the sides are not cropped. Black above and below is correct. Do not zoom in until the face is cut off. Desktop keeps the full frame as well.
-- Sections are full width with about 16px of side margin and a tall gap between them, so the portrait shows between stanzas.
-- Navigation is a rounded glass bar under the status bar, horizontally scrollable, with targets at least 44px tall. Honour the safe areas.
-- Sheets nearly fill the width. The zoom is gentler than on desktop so the sheet stays on screen.
-- Swipe the certificates. Do not replace the drag with a static grid.
-
-Desktop, from about 960px:
-
-- The same layers. Content sits in a left column so the portrait remains visible on the right.
-- The name returns to one line, split around the body, and only the true black backdrop lets it through. On a phone the giant name is hidden. The name sits in the glass intro instead, so it is never painted across the face.
-- Navigation centers as a rounded bar.
-
-## References that set this
-
-Watched and used. Do not copy their brands, fake UI, or colour accents.
-
-Videos:
-
-- `3D Portfolio website` — name split around a portrait, silver display type, then a stack of large rounded project cards with an index and a live-project pill.
-- `Rise - Motion UI Design` — a squircle grows taller, then a row of cards slides, the center card largest.
-- `Дизайн приложений / buttons` — a liquid-glass capsule. The rim refracts, the body shows what is behind it, and the shape bends under the pointer (“Moves like liquid”).
-
-Images:
-
-- Glass tutorial steps 01–05 — italic serif headlines, dark grey field, a control built from a soft body, inner shadow, drop shadow, a 1% fill, then a glass lens (light, refraction, depth, dispersion, frost), then an icon inside the lens, then duplicated frames.
-- The focus quiz — a tall glass card floating over a portrait.
-- The job card — glass over a photograph, small pills, one clear action.
-- “Create with no limitations” and the customer page — black field, dust and halftone, a light serif line. The particle field in Research is an original echo of that, not a copy.
-- The handshake plate — technical line work on black. Use the feeling, do not paste the artwork.
-- QualiCode — a dark portfolio with the portrait as the hero object and quiet sections under it.
 
 ## Content rules
 
-Use the CV and the certificate PDF. Do not invent employers, awards, dates, or a phone number.
+Use the Resume and the certificate PDF. Do not invent employers, awards, dates, or a phone number. Public copy lives in `data/site.json` and is edited at `/admin`.
 
 - Email: leunammeyetten@gmail.com
 - LinkedIn: linkedin.com/in/emmanuel-nettey
 - Site: elikemx.com
-- CV download: `media/cv.pdf`
-- Certificates: `media/certs/page-1.jpg` through `page-9.jpg`, shown in greyscale inside glass. Page 1 is the Google AI Professional Certificate.
-- GitHub URLs are the ones written on the CV. The public API did not resolve `EmmanuelElikem`. The glass frame is a plate for a real screenshot later. Do not fake stars or a fake profile image.
-- WhatsApp is in the contact row. `WHATSAPP` in `js/main.js` is empty because the CV has no number. Until it is set, that control writes an email instead of opening a made-up chat.
-- Event photography is temporary. The project plates are original line drawings. Replace them with his photographs of the hackathons, the forum, and the meetups when those files arrive. Do not drop in random photos of other people.
+- Resume download: `media/cv.pdf`
+- Certificates: `media/certs/page-1.jpg` through `page-9.jpg`, shown in colour inside glass.
+- Project screenshots live in `media/shots/` when a public page can be captured. Otherwise the card keeps the line drawing.
+- WhatsApp is in the contact row. `profile.whatsapp` in `data/site.json` is empty because the Resume has no number.
