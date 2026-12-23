@@ -41,7 +41,7 @@ The surface is the refraction model from `@liqui-design/glass` (the Liqui kernel
 ## Layout
 
 - Sticky glass header: name, Work, Experience, Stack, Resume. On a phone the links sit behind a menu.
-- Hero: name, Accra · University of Cape Coast, and the lede sit on the page, not inside a glass card, and they are centred. The Mac-style window sits below the name, centred, on every width. The window body is slightly transparent, with no grid, so the portrait still reads through it. On a phone the window shows a still from the portrait frames. From 768px the window plays a coloured pipeline animation related to Kasa AI.
+- Hero: name, Accra · University of Cape Coast, and the lede sit on the page, not inside a glass card, and they are centred. The Mac-style window sits below the name, centred, on every width. The window body is slightly transparent, with no grid, so the portrait still reads through it. The window plays a coloured pipeline animation related to Kasa AI on every width.
 - A two-column work grid with a screenshot or line drawing in each card.
 - Experience cards open a glass sheet with the Resume bullets. The SpaceX Ghana Meetup card can hold a LinkedIn post URL and a photo.
 - Stack is grouped rows of tools from the Resume, plus Cursor, Claude Code, and Grok Build.

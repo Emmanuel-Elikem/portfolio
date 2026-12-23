@@ -224,14 +224,8 @@ main {
   pointer-events: none;
 }
 
-.window-body { position: relative; aspect-ratio: 4 / 5; background: rgba(5, 5, 8, 0.28); }
-.window-still {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.window-code { display: none; width: 100%; height: 100%; }
+.window-body { position: relative; aspect-ratio: 16 / 10; background: rgba(5, 5, 8, 0.28); }
+.window-code { display: block; width: 100%; height: 100%; }
 
 .work-card, .exp-card, .stack-row, .play-frame, .foot, .cert {
   border-radius: var(--radius);
@@ -509,9 +503,6 @@ main {
   .nav-links { display: flex; }
   .menu, .mobile-nav { display: none; }
   .hero { padding-top: 56px; }
-  .window-body { aspect-ratio: 16 / 10; }
-  .window-still { display: none; }
-  .window-code { display: block; }
   .work-grid, .exp-grid { grid-template-columns: repeat(2, 1fr); }
   .play-toggle { display: none; }
   .play-frame { display: block; }

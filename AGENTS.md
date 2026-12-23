@@ -42,7 +42,7 @@ On Google AI Studio, pull `main`, add `ADMIN_PASSWORD` in Secrets, and publish. 
 - Keep the layers in `DESIGN.md`. The frames stay whole. Do not add a cutout or put the name behind the head.
 - New buttons, cards, and images get the glass treatment. A certificate, a photo, a GitHub capture, all sit in a glass frame.
 - Reuse expand, rise, and iris. Add a new motion only when those three cannot say it. Zoom the portrait with the control that opened the sheet.
-- Check a phone width (about 390×844) and a desktop width. On the phone the hero window shows the portrait still, sections stay full width, and the frames still scrub.
+- Check a phone width (about 390×844) and a desktop width. On the phone the hero window plays the same Kasa animation as desktop, sections stay full width, and the frames still scrub.
 - Do not invent biography. If a fact is not in the Resume or the certificate PDF, ask or leave a clearly empty slot.
 - Placeholder art is the line drawings in `js/main.js`. Swap in his real photographs when he provides them. Keep content images in colour inside glass.
 

@@ -261,13 +261,6 @@ function setupNav() {
 }
 
 function setupHeroWindow() {
-  const title = document.getElementById("window-title");
-  const desktop = window.matchMedia("(min-width: 768px)");
-  const sync = () => {
-    title.textContent = desktop.matches ? "kasa.ts" : "portrait.jpg";
-  };
-  sync();
-  desktop.addEventListener("change", sync);
   startHeroCode(document.getElementById("hero-code"));
 }
 
