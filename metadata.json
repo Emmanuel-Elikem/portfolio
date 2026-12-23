@@ -1,5 +1,8 @@
 {
   "name": "Emmanuel Nettey",
   "description": "Interactive portfolio and Resume for Emmanuel Nettey — Computer Science student, Lead Organizer of GDG UCC, AI product builder, and researcher.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

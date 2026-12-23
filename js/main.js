@@ -27,10 +27,20 @@ function styleOf(owner, key) {
   return (owner && owner.styles && owner.styles[key]) || {};
 }
 
+const ALLOWED_ALIGNS = new Set(["left", "center", "right"]);
+
+function safeUrl(url, allowMailto = false) {
+  const value = String(url ?? "").trim();
+  if (!value) return "";
+  if (/^(https?:\/\/|\/|media\/|frames\/|css\/|js\/)/i.test(value)) return value;
+  if (allowMailto && /^mailto:/i.test(value)) return value;
+  return "";
+}
+
 function styleAttr(style) {
   const parts = ["white-space:pre-line"];
-  if (style && style.size) parts.push("font-size:" + Number(style.size) + "px");
-  if (style && style.align) parts.push("text-align:" + style.align);
+  if (style && style.size && Number.isFinite(Number(style.size))) parts.push("font-size:" + Number(style.size) + "px");
+  if (style && ALLOWED_ALIGNS.has(style.align)) parts.push("text-align:" + style.align);
   return parts.join(";");
 }
 
@@ -65,7 +75,8 @@ function socials(root, profile) {
   ];
   if (profile.whatsapp) links.push(["WhatsApp", "https://wa.me/" + profile.whatsapp, ICONS.link]);
   root.innerHTML = "";
-  links.forEach(([label, href, icon]) => {
+  links.forEach(([label, rawHref, icon]) => {
+    const href = safeUrl(rawHref, true);
     if (!href) return;
     const a = document.createElement("a");
     a.className = "icon-btn glass";
@@ -81,7 +92,8 @@ function socials(root, profile) {
 }
 
 function plate(project) {
-  if (project.shot) return `<img src="${escapeHtml(project.shot)}" alt="${escapeHtml(project.title)}">`;
+  const shot = safeUrl(project.shot);
+  if (shot) return `<img src="${escapeHtml(shot)}" alt="${escapeHtml(project.title)}">`;
   return marks[project.mark] || marks.grid;
 }
 
@@ -91,8 +103,10 @@ function fillWork(projects) {
   projects.filter((project) => project.visible !== false).forEach((project) => {
     const card = document.createElement("article");
     card.className = "work-card glass reveal";
-    const live = project.href ? `<a class="icon-btn" href="${escapeHtml(project.href)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(project.title)} link">${ICONS.link}</a>` : "";
-    const git = project.github && project.github !== project.href ? `<a class="icon-btn" href="${escapeHtml(project.github)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(project.title)} GitHub">${ICONS.github}</a>` : "";
+    const liveHref = safeUrl(project.href);
+    const gitHref = safeUrl(project.github);
+    const live = liveHref ? `<a class="icon-btn" href="${escapeHtml(liveHref)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(project.title)} link">${ICONS.link}</a>` : "";
+    const git = gitHref && gitHref !== liveHref ? `<a class="icon-btn" href="${escapeHtml(gitHref)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(project.title)} GitHub">${ICONS.github}</a>` : "";
     card.innerHTML = `
       <div class="work-top">
         <h3 style="${styleAttr(styleOf(project, "title"))}">${escapeHtml(project.title)}</h3>
@@ -108,7 +122,8 @@ function fillWork(projects) {
 }
 
 function projectSheet(project) {
-  const link = project.href ? `<a class="btn glass" href="${escapeHtml(project.href)}" target="_blank" rel="noreferrer">Open</a>` : "";
+  const href = safeUrl(project.href);
+  const link = href ? `<a class="btn glass" href="${escapeHtml(href)}" target="_blank" rel="noreferrer">Open</a>` : "";
   return `
     <div class="row"><span class="mono">${escapeHtml((project.chips && project.chips[0]) || "Project")}</span><button class="close glass" type="button" data-close>Close</button></div>
     <h3 style="${styleAttr(styleOf(project, "title"))}">${escapeHtml(project.title)}</h3>
@@ -120,7 +135,7 @@ function projectSheet(project) {
 }
 
 function logoBlock(item) {
-  const src = item.image || item.logo;
+  const src = safeUrl(item.image || item.logo);
   if (src) return `<span class="logo"><img src="${escapeHtml(src)}" alt=""></span>`;
   return `<span class="logo mark">${escapeHtml(item.mark || "•")}</span>`;
 }
@@ -148,8 +163,10 @@ function fillCards(id, rows, mode) {
 }
 
 function detailSheet(item) {
-  const photo = item.image ? `<img class="sheet-photo" src="${escapeHtml(item.image)}" alt="">` : "";
-  const link = item.href ? `<a class="btn glass" href="${escapeHtml(item.href)}" target="_blank" rel="noreferrer">Open</a>` : "";
+  const imgSrc = safeUrl(item.image);
+  const photo = imgSrc ? `<img class="sheet-photo" src="${escapeHtml(imgSrc)}" alt="">` : "";
+  const href = safeUrl(item.href);
+  const link = href ? `<a class="btn glass" href="${escapeHtml(href)}" target="_blank" rel="noreferrer">Open</a>` : "";
   return `
     <div class="row"><span class="mono">${escapeHtml(item.org)}</span><button class="close glass" type="button" data-close>Close</button></div>
     <div class="detail-head">${logoBlock(item)}<div><h3 style="${styleAttr(styleOf(item, "role"))}">${escapeHtml(item.role)}</h3><p class="mono" style="${styleAttr(styleOf(item, "dates"))}">${escapeHtml(item.dates)}</p></div></div>
@@ -167,7 +184,10 @@ function fillStack(stack) {
   stack.forEach((group) => {
     const row = document.createElement("div");
     row.className = "stack-row glass reveal";
-    row.innerHTML = `<h3 style="${styleAttr(styleOf(group, "label"))}">${escapeHtml(group.label)}</h3><ul>${(group.items || []).map((item) => `<li><span class="chip">${item.icon ? `<img src="${escapeHtml(item.icon)}" alt="">` : ""}${escapeHtml(item.name)}</span></li>`).join("")}</ul>`;
+    row.innerHTML = `<h3 style="${styleAttr(styleOf(group, "label"))}">${escapeHtml(group.label)}</h3><ul>${(group.items || []).map((item) => {
+      const iconSrc = safeUrl(item.icon);
+      return `<li><span class="chip">${iconSrc ? `<img src="${escapeHtml(iconSrc)}" alt="">` : ""}${escapeHtml(item.name)}</span></li>`;
+    }).join("")}</ul>`;
     root.appendChild(row);
   });
 }
@@ -176,13 +196,15 @@ function fillCerts(certs) {
   const root = document.getElementById("cert-flow");
   root.innerHTML = "";
   certs.forEach((cert) => {
+    const certSrc = safeUrl(cert.src);
+    if (!certSrc) return;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "cert glass";
-    button.innerHTML = `<img src="${escapeHtml(cert.src)}" alt="${escapeHtml(cert.label)}">` + `<span style="${styleAttr(styleOf(cert, "label"))}">${escapeHtml(cert.label)}</span>`;
+    button.innerHTML = `<img src="${escapeHtml(certSrc)}" alt="${escapeHtml(cert.label)}">` + `<span style="${styleAttr(styleOf(cert, "label"))}">${escapeHtml(cert.label)}</span>`;
     button.addEventListener("click", () => openSheet(button, "iris", `
       <div class="row"><span class="mono">${escapeHtml(cert.label)}</span><button class="close glass" type="button" data-close>Close</button></div>
-      <img src="${escapeHtml(cert.src)}" alt="${escapeHtml(cert.label)}" style="width:100%;border-radius:28px;margin-top:14px">
+      <img src="${escapeHtml(certSrc)}" alt="${escapeHtml(cert.label)}" style="width:100%;border-radius:28px;margin-top:14px">
     `));
     root.appendChild(button);
   });
@@ -320,9 +342,10 @@ function applyProfile(profile) {
   applyStyle(document.getElementById("hero-name"), styleOf(profile, "name"));
   document.getElementById("hero-lede").textContent = profile.lede;
   applyStyle(document.getElementById("hero-lede"), styleOf(profile, "lede"));
-  document.getElementById("hero-cv").href = profile.cv;
-  document.querySelector(".top .cv").href = profile.cv;
-  document.querySelector('#mobile-nav a[download]').href = profile.cv;
+  const cvHref = safeUrl(profile.cv) || "media/cv.pdf";
+  document.getElementById("hero-cv").href = cvHref;
+  document.querySelector(".top .cv").href = cvHref;
+  document.querySelector('#mobile-nav a[download]').href = cvHref;
   const mail = document.querySelector(".foot a");
   mail.href = "mailto:" + profile.email;
   mail.textContent = profile.email;

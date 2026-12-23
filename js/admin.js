@@ -91,7 +91,7 @@ function imageField(label, value, onPath) {
     const data = await readFile(chosen);
     const response = await fetch("/api/upload", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
       body: JSON.stringify({ name: chosen.name, data }),
     });
     if (!response.ok) {
@@ -337,18 +337,46 @@ async function loadEditor() {
   render();
 }
 
+let needsSetup = false;
+
+function syncAuthForm(state) {
+  needsSetup = Boolean(state.needsSetup);
+  const heading = login.querySelector("h1");
+  const button = login.querySelector("button[type='submit']");
+  const input = document.getElementById("password");
+  if (needsSetup) {
+    if (heading) heading.textContent = "Set admin password";
+    if (button) button.textContent = "Set password";
+    if (input) {
+      input.minLength = 8;
+      input.autocomplete = "new-password";
+    }
+    loginStatus.textContent = "ADMIN_PASSWORD is not set yet. Choose a temporary password (8+ chars) or set ADMIN_PASSWORD in Google Cloud environment variables.";
+  } else {
+    if (heading) heading.textContent = "Sign in";
+    if (button) button.textContent = "Enter";
+    if (input) {
+      input.removeAttribute("minlength");
+      input.autocomplete = "current-password";
+    }
+  }
+}
+
 document.getElementById("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   loginStatus.textContent = "";
-  const response = await fetch("/api/login", {
+  const endpoint = needsSetup ? "/api/setup" : "/api/login";
+  const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
     body: JSON.stringify({ password: document.getElementById("password").value }),
   });
   if (!response.ok) {
-    loginStatus.textContent = "Wrong password.";
+    const err = await response.json().catch(() => ({}));
+    loginStatus.textContent = err.error || (needsSetup ? "Could not set password." : "Wrong password.");
     return;
   }
+  needsSetup = false;
   await loadEditor();
 });
 
@@ -356,18 +384,19 @@ document.getElementById("save").addEventListener("click", async () => {
   saveStatus.textContent = "Saving…";
   const response = await fetch("/api/site", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
     body: JSON.stringify(site),
   });
   saveStatus.textContent = response.ok ? "Saved. Reload the live site to see it." : "Save failed.";
 });
 
 logout.addEventListener("click", async () => {
-  await fetch("/api/logout", { method: "POST" });
+  await fetch("/api/logout", { method: "POST", headers: { "X-Requested-With": "fetch" } });
   location.reload();
 });
 
-const session = await fetch("/api/session");
+const session = await fetch("/api/session", { cache: "no-store" });
 const state = await session.json();
 if (state.ok) await loadEditor();
+else syncAuthForm(state);
 mountGlass(document.body);
