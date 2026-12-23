@@ -15,12 +15,54 @@ const LINES = [
   { at: 0.76, text: "act      phone" },
 ];
 
+const LINE_H = 16;
+const TEXT_TOP = 18;
+const TEXT_BOTTOM = 18;
+
 export function startHeroCode(canvas) {
   if (!canvas) return;
+  const body = canvas.parentElement;
   const ctx = canvas.getContext("2d");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const phoneQuery = window.matchMedia("(max-width: 767px)");
   let frame = 0;
   let raf = 0;
+  let grown = reduce ? LINES.length : 0;
+  let lastW = 0;
+  let lastH = 0;
+
+  function phone() {
+    return phoneQuery.matches;
+  }
+
+  function graphHeight(width) {
+    return Math.round(Math.min(210, Math.max(188, width * 0.54)));
+  }
+
+  function textBlock(lines) {
+    if (!lines) return 10;
+    return TEXT_TOP + lines * LINE_H + TEXT_BOTTOM;
+  }
+
+  function linesStarted(t) {
+    if (reduce) return LINES.length;
+    let count = 0;
+    for (const line of LINES) {
+      if (t >= line.at) count += 1;
+    }
+    return count;
+  }
+
+  function applyPhoneHeight() {
+    if (!body) return;
+    if (!phone()) {
+      body.style.height = "";
+      return;
+    }
+    const width = body.clientWidth || canvas.clientWidth || 320;
+    const next = graphHeight(width) + textBlock(grown) + "px";
+    if (body.style.height !== next) body.style.height = next;
+  }
 
   function size() {
     const box = canvas.getBoundingClientRect();
@@ -28,20 +70,27 @@ export function startHeroCode(canvas) {
     canvas.width = Math.max(1, Math.floor(box.width * dpr));
     canvas.height = Math.max(1, Math.floor(box.height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lastW = canvas.clientWidth;
+    lastH = canvas.clientHeight;
   }
 
   function draw() {
+    const t = reduce ? 1 : (frame % 240) / 240;
+    grown = Math.max(grown, linesStarted(t));
+    applyPhoneHeight();
+    if (canvas.clientWidth !== lastW || canvas.clientHeight !== lastH) size();
+
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "rgba(5, 5, 8, 0.22)";
     ctx.fillRect(0, 0, w, h);
 
-    const t = reduce ? 1 : (frame % 240) / 240;
+    const stageH = phone() ? graphHeight(w) : h;
     const pts = NODES.map((node) => ({
       ...node,
       px: node.x * w,
-      py: node.y * h * 0.78 + 8,
+      py: node.y * stageH * (phone() ? 0.92 : 0.78) + (phone() ? 12 : 8),
     }));
 
     EDGES.forEach(([a, b], i) => {
@@ -83,21 +132,24 @@ export function startHeroCode(canvas) {
 
     ctx.textAlign = "left";
     ctx.font = "12px 'Geist Mono', ui-monospace, monospace";
+    const textY = phone() ? stageH + TEXT_TOP : h - 78;
     LINES.forEach((line, i) => {
       if (t < line.at && !reduce) return;
       const local = reduce ? 1 : Math.min(1, (t - line.at) / 0.16);
       const shown = line.text.slice(0, Math.ceil(line.text.length * local));
       ctx.fillStyle = i === 0 ? "#7dd3fc" : "rgba(196, 181, 253, 0.9)";
-      ctx.fillText(shown + (local < 1 ? "▍" : ""), 18, h - 78 + i * 16);
+      ctx.fillText(shown + (local < 1 ? "▍" : ""), 18, textY + i * LINE_H);
     });
 
     frame += 1;
     if (!reduce) raf = requestAnimationFrame(draw);
   }
 
+  applyPhoneHeight();
   size();
   draw();
   window.addEventListener("resize", () => {
+    applyPhoneHeight();
     size();
     if (reduce) draw();
   });

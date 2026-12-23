@@ -1,6 +1,6 @@
 import { startPortrait } from "./portrait.js?v=scrub";
 import { mountGlass, refreshGlass } from "./glass.js?v=onerim";
-import { startHeroCode } from "./hero.js?v=clear";
+import { startHeroCode } from "./hero.js?v=grow";
 import { startTableball } from "./tableball.js?v=pads";
 
 const ICONS = {

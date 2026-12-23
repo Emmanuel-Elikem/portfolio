@@ -234,6 +234,14 @@ main {
 .window-body { position: relative; aspect-ratio: 16 / 10; background: rgba(5, 5, 8, 0.28); }
 .window-code { display: block; width: 100%; height: 100%; }
 
+@media (max-width: 767px) {
+  .window-body {
+    aspect-ratio: auto;
+    height: 198px;
+    transition: height 0.4s var(--ease);
+  }
+}
+
 .work-card, .exp-card, .stack-row, .play-frame, .foot, .cert {
   border-radius: var(--radius);
 }
@@ -532,4 +540,5 @@ main {
   html { scroll-behavior: auto; }
   .reveal, #sheet.rise .panel, #sheet.expand .panel, #sheet.iris .panel { animation: none; }
   #portrait { transition: none; }
+  .window-body { transition: none; }
 }
