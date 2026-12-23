@@ -1,9 +1,11 @@
 const TOTAL = 241;
-const LOOK_BEHIND = 4;
-const LOOK_AHEAD = 36;
-const DECODE_AT_ONCE = 4;
+const LOOK = 22;
+const DECODE_AT_ONCE = 8;
+const BLOB_WORKERS = 6;
+const KEY_STEP = 10;
 
 const bitmaps = new Array(TOTAL).fill(null);
+const blobs = new Array(TOTAL).fill(null);
 const pending = new Set();
 const queue = [];
 
@@ -11,10 +13,11 @@ let target = 0;
 let shown = 0;
 let decoding = 0;
 let windowLo = 0;
-let windowHi = LOOK_AHEAD;
+let windowHi = LOOK;
 let gl, program, texA, texB, buf;
 let uploadedA = -1;
 let uploadedB = -1;
+let lastPainted = -1;
 
 function src(index) {
   return "frames/ezgif-frame-" + String(index + 1).padStart(3, "0") + ".jpg";
@@ -95,8 +98,16 @@ function upload(tex, bitmap) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
 }
 
+function isKey(index) {
+  return index === 0 || index === TOTAL - 1 || index % KEY_STEP === 0;
+}
+
 function inWindow(index) {
   return index >= windowLo && index <= windowHi;
+}
+
+function keepIndex(index) {
+  return inWindow(index) || isKey(index);
 }
 
 function requestFrame(index) {
@@ -108,10 +119,10 @@ function requestFrame(index) {
 
 function pump() {
   while (decoding < DECODE_AT_ONCE && queue.length) {
-    const focus = target >= shown ? Math.ceil(shown) : Math.floor(shown);
+    const focus = Math.round(target);
     queue.sort((a, b) => Math.abs(a - focus) - Math.abs(b - focus));
     const index = queue.shift();
-    if (bitmaps[index] || !inWindow(index)) {
+    if (bitmaps[index] || !keepIndex(index)) {
       pending.delete(index);
       continue;
     }
@@ -124,13 +135,20 @@ function pump() {
   }
 }
 
-async function decodeFrame(index) {
+async function blobFor(index) {
+  if (blobs[index]) return blobs[index];
   const response = await fetch(src(index));
-  if (!response.ok || !inWindow(index)) return;
+  if (!response.ok) return null;
   const blob = await response.blob();
-  if (!inWindow(index) || bitmaps[index]) return;
+  blobs[index] = blob;
+  return blob;
+}
+
+async function decodeFrame(index) {
+  const blob = await blobFor(index);
+  if (!blob || !keepIndex(index) || bitmaps[index]) return;
   const raw = await createImageBitmap(blob);
-  if (!inWindow(index) || bitmaps[index]) {
+  if (!keepIndex(index) || bitmaps[index]) {
     raw.close();
     return;
   }
@@ -138,37 +156,43 @@ async function decodeFrame(index) {
 }
 
 function schedule() {
-  const forward = target >= shown;
-  windowLo = Math.max(0, Math.floor(shown) - (forward ? LOOK_BEHIND : LOOK_AHEAD));
-  windowHi = Math.min(TOTAL - 1, Math.ceil(shown) + (forward ? LOOK_AHEAD : LOOK_BEHIND));
+  const focus = Math.round(target);
+  windowLo = Math.max(0, focus - LOOK);
+  windowHi = Math.min(TOTAL - 1, focus + LOOK);
   for (let i = windowLo; i <= windowHi; i++) requestFrame(i);
-  const keepLo = Math.floor(shown) - 3;
-  const keepHi = Math.ceil(shown) + 3;
+  for (let i = 0; i < TOTAL; i += KEY_STEP) requestFrame(i);
+  requestFrame(TOTAL - 1);
   for (let i = 0; i < TOTAL; i++) {
-    if (!bitmaps[i]) continue;
-    const keep = (i >= keepLo && i <= keepHi) || (i >= windowLo && i <= windowHi);
-    if (!keep) {
-      bitmaps[i].close();
-      bitmaps[i] = null;
-      if (uploadedA === i) uploadedA = -1;
-      if (uploadedB === i) uploadedB = -1;
-    }
+    if (!bitmaps[i] || keepIndex(i)) continue;
+    bitmaps[i].close();
+    bitmaps[i] = null;
+    if (uploadedA === i) uploadedA = -1;
+    if (uploadedB === i) uploadedB = -1;
   }
 }
 
-function gate(from, to) {
-  if (to >= from) {
-    const last = Math.ceil(Math.min(TOTAL - 1, to));
-    for (let k = Math.floor(from); k <= last; k++) {
-      if (!bitmaps[k]) return Math.max(from, k - 1);
-    }
-  } else {
-    const last = Math.floor(Math.max(0, to));
-    for (let k = Math.ceil(from); k >= last; k--) {
-      if (!bitmaps[k]) return Math.min(from, k + 1);
-    }
+function nearestLoaded(index) {
+  const start = Math.max(0, Math.min(TOTAL - 1, Math.round(index)));
+  if (bitmaps[start]) return start;
+  for (let d = 1; d < TOTAL; d++) {
+    const lo = start - d;
+    const hi = start + d;
+    if (lo >= 0 && bitmaps[lo]) return lo;
+    if (hi < TOTAL && bitmaps[hi]) return hi;
   }
-  return to;
+  return lastPainted;
+}
+
+function drawFit(canvas) {
+  const fit = frameFit(canvas.width, canvas.height);
+  const fitX = fit.w / canvas.width;
+  const fitY = fit.h / canvas.height;
+  gl.uniform2f(gl.getUniformLocation(program, "uFit"), fitX, fitY);
+  gl.uniform2f(
+    gl.getUniformLocation(program, "uOff"),
+    (fit.x / canvas.width) * 2 - 1 + fitX,
+    1 - (fit.y / canvas.height) * 2 - fitY
+  );
 }
 
 function paint(canvas) {
@@ -189,44 +213,67 @@ function paint(canvas) {
   const mix = clamped >= TOTAL - 1 ? 0 : clamped - baseIndex;
   const aIndex = clamped >= TOTAL - 1 ? TOTAL - 1 : baseIndex;
   const bIndex = Math.min(TOTAL - 1, aIndex + 1);
-  const a = bitmaps[aIndex];
-  const b = bitmaps[bIndex];
-  if (!a && !b) return;
+  let a = bitmaps[aIndex];
+  let b = bitmaps[bIndex];
+  let drawA = aIndex;
+  let drawB = bIndex;
+  let drawMix = mix;
 
-  if (a && uploadedA !== aIndex) {
+  if (!a || !b) {
+    const nearest = nearestLoaded(clamped);
+    if (nearest < 0 || !bitmaps[nearest]) return;
+    a = bitmaps[nearest];
+    b = a;
+    drawA = nearest;
+    drawB = nearest;
+    drawMix = 0;
+  }
+
+  if (uploadedA !== drawA) {
     upload(texA, a);
-    uploadedA = aIndex;
+    uploadedA = drawA;
   }
-  if (b && uploadedB !== bIndex) {
+  if (uploadedB !== drawB) {
     upload(texB, b);
-    uploadedB = bIndex;
+    uploadedB = drawB;
   }
 
-  const fit = frameFit(canvas.width, canvas.height);
-  const fitX = fit.w / canvas.width;
-  const fitY = fit.h / canvas.height;
-  gl.uniform2f(gl.getUniformLocation(program, "uFit"), fitX, fitY);
-  gl.uniform2f(
-    gl.getUniformLocation(program, "uOff"),
-    (fit.x / canvas.width) * 2 - 1 + fitX,
-    1 - (fit.y / canvas.height) * 2 - fitY
-  );
-  gl.uniform1f(gl.getUniformLocation(program, "uMix"), a && b ? mix : 0);
+  drawFit(canvas);
+  gl.uniform1f(gl.getUniformLocation(program, "uMix"), drawMix);
   gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, a ? texA : texB);
+  gl.bindTexture(gl.TEXTURE_2D, texA);
   gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D, b ? texB : texA);
+  gl.bindTexture(gl.TEXTURE_2D, texB);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  lastPainted = drawA;
+}
+
+function scrollProgress() {
+  const root = document.scrollingElement || document.documentElement;
+  const max = root.scrollHeight - root.clientHeight;
+  if (max <= 0) return 0;
+  return Math.min(1, Math.max(0, root.scrollTop / max));
 }
 
 function frame() {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  const progress = max > 0 ? window.scrollY / max : 0;
-  target = progress * (TOTAL - 1);
-  shown = gate(shown, target);
+  target = scrollProgress() * (TOTAL - 1);
+  shown = target;
   schedule();
   paint(document.getElementById("portrait"));
   requestAnimationFrame(frame);
+}
+
+async function warmBlobs() {
+  let next = 0;
+  async function worker() {
+    while (next < TOTAL) {
+      const index = next++;
+      try {
+        await blobFor(index);
+      } catch (error) {}
+    }
+  }
+  await Promise.all(Array.from({ length: BLOB_WORKERS }, worker));
 }
 
 export function frameFit(viewW, viewH) {
@@ -251,6 +298,7 @@ export function startPortrait() {
   setup(canvas);
   schedule();
   requestAnimationFrame(frame);
+  warmBlobs();
 }
 
 export function portraitProgress() {

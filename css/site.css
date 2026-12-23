@@ -90,6 +90,13 @@ body.zoomed #portrait { transform: scale(1.35); }
   border-radius: 12px;
 }
 
+.top .cv {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
 .menu {
   width: 44px;
   height: 44px;
