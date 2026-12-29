@@ -50,6 +50,7 @@ The surface is the refraction model from `@liqui-design/glass` (the Liqui kernel
 
 ## Motion
 
+- First open shows Tableball playing in a glass field on the black page. The portrait frames and site data load behind it. When the frames are ready, the field rises away and the hero settles in.
 - Opening a project or experience card zooms the portrait toward that point and grows a glass sheet.
 - Certificates open with an iris.
 - Respect `prefers-reduced-motion`: keep the frames and the glass, drop the travel.

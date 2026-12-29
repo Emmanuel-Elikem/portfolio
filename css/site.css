@@ -25,6 +25,42 @@ html, body {
 
 body { overflow-x: hidden; }
 body.locked { overflow: hidden; }
+body.loading { overflow: hidden; }
+body.loading .top,
+body.loading .mobile-nav,
+body.loading main,
+body.loading #sheet { visibility: hidden; }
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 22px;
+  padding: 24px 16px;
+  background: #000;
+}
+.loader-name {
+  margin: 0;
+  font-size: clamp(22px, 5vw, 32px);
+}
+.loader-play {
+  display: block;
+  width: min(760px, 100%);
+  height: min(62vh, 520px);
+  border-radius: var(--radius);
+}
+.loader.out {
+  pointer-events: none;
+  animation: loader-out 0.9s var(--ease) forwards;
+}
+@keyframes loader-out {
+  from { opacity: 1; filter: none; transform: none; }
+  to { opacity: 0; filter: blur(10px); transform: translateY(-28px); }
+}
+body.entered .hero { animation: settle 0.9s var(--ease) both; }
 
 a { color: inherit; text-decoration: none; }
 button, a { font: inherit; }
@@ -417,6 +453,12 @@ main {
 }
 .play-frame.on { display: block; }
 .play-frame canvas { display: block; width: 100%; height: 100%; }
+.loader .play-frame,
+.play-frame.loader-play {
+  display: block;
+  width: min(760px, 100%);
+  height: min(62vh, 520px);
+}
 
 .foot {
   display: grid;
@@ -569,4 +611,5 @@ main {
   .reveal, #sheet.rise .panel, #sheet.expand .panel, #sheet.iris .panel { animation: none; }
   #portrait { transition: none; }
   .window-body { transition: none; }
+  .loader.out, body.entered .hero { animation: none; }
 }

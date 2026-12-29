@@ -1,4 +1,4 @@
-import { startPortrait } from "./portrait.js?v=scrub";
+import { startPortrait, whenPortraitReady } from "./portrait.js?v=load";
 import { mountGlass, refreshGlass } from "./glass.js?v=onerim";
 import { startHeroCode } from "./hero.js?v=grow";
 import { startTableball } from "./tableball.js?v=pads";
@@ -434,11 +434,45 @@ function applySectionOrder(site) {
   }
 }
 
+function startLoaderPlay() {
+  const canvas = document.getElementById("loader-tableball");
+  const game = startTableball(canvas, { line1: "AS I BUILD", line2: "I CREATE" });
+  game.play();
+  return game;
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function dismissLoader(game) {
+  const loader = document.getElementById("loader");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.body.classList.remove("loading");
+  document.body.classList.add("entered");
+  if (loader) {
+    loader.setAttribute("aria-busy", "false");
+    if (!reduce) loader.classList.add("out");
+    await wait(reduce ? 0 : 900);
+    loader.remove();
+  }
+  if (game) game.stop();
+  refreshGlass(document.body);
+}
+
 async function boot() {
+  const loaderGame = startLoaderPlay();
+  try {
+    startPortrait();
+  } catch (error) {}
+  mountGlass(document.body);
+
   const { data: site } = await loadSiteWithFallback();
   applySectionOrder(site);
   applyProfile(site.profile);
   applyCopy(site);
+  const loaderName = document.getElementById("loader-name");
+  if (loaderName && site.profile && site.profile.name) loaderName.textContent = site.profile.name;
   socials(document.getElementById("hero-socials"), site.profile);
   socials(document.getElementById("foot-socials"), site.profile);
   fillWork(site.work || []);
@@ -449,9 +483,13 @@ async function boot() {
   hydrateCloudImages(document.body);
   setupNav();
   setupHeroWindow();
-  setupPlay(site.tableball || { line1: "AS I BUILD", line2: "I CREATE" });
-  mountGlass(document.body);
-  startPortrait();
+  const tableball = site.tableball || { line1: "AS I BUILD", line2: "I CREATE" };
+  loaderGame.setLines(tableball);
+  setupPlay(tableball);
+  refreshGlass(document.body);
+
+  await Promise.race([whenPortraitReady(), wait(15000)]);
+  await dismissLoader(loaderGame);
 }
 
 boot();

@@ -19,9 +19,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=grow">
+  <link rel="stylesheet" href="css/site.css?v=load">
 </head>
-<body>
+<body class="loading">
+  <div class="loader" id="loader" aria-busy="true" aria-live="polite">
+    <p class="brand loader-name" id="loader-name">Emmanuel Nettey</p>
+    <div class="play-frame glass loader-play" id="loader-play">
+      <canvas id="loader-tableball" aria-label="AS I BUILD I CREATE"></canvas>
+    </div>
+  </div>
+
   <canvas id="portrait"></canvas>
 
   <header class="top glass">
@@ -118,6 +125,6 @@
   </main>
 
   <div id="sheet" aria-hidden="true"></div>
-  <script type="module" src="js/main.js?v=grow"></script>
+  <script type="module" src="js/main.js?v=load"></script>
 </body>
 </html>

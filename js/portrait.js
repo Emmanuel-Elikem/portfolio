@@ -18,6 +18,18 @@ let gl, program, texA, texB, buf;
 let uploadedA = -1;
 let uploadedB = -1;
 let lastPainted = -1;
+let blobsReady = false;
+let paintedOnce = false;
+let readyResolve = null;
+const readyPromise = new Promise((resolve) => {
+  readyResolve = resolve;
+});
+
+function markReady() {
+  if (!blobsReady || !paintedOnce || !readyResolve) return;
+  readyResolve();
+  readyResolve = null;
+}
 
 function src(index) {
   return "frames/ezgif-frame-" + String(index + 1).padStart(3, "0") + ".jpg";
@@ -246,6 +258,8 @@ function paint(canvas) {
   gl.bindTexture(gl.TEXTURE_2D, texB);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   lastPainted = drawA;
+  paintedOnce = true;
+  markReady();
 }
 
 function scrollProgress() {
@@ -298,7 +312,14 @@ export function startPortrait() {
   setup(canvas);
   schedule();
   requestAnimationFrame(frame);
-  warmBlobs();
+  warmBlobs().finally(() => {
+    blobsReady = true;
+    markReady();
+  });
+}
+
+export function whenPortraitReady() {
+  return readyPromise;
 }
 
 export function portraitProgress() {
