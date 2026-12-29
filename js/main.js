@@ -447,12 +447,23 @@ async function dismissLoader(game) {
   const loader = document.getElementById("loader");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.body.classList.remove("loading");
-  document.body.classList.add("entered");
-  if (loader) {
-    loader.setAttribute("aria-busy", "false");
-    if (!reduce) loader.classList.add("out");
-    await wait(reduce ? 0 : 1050);
-    loader.remove();
+  if (reduce) {
+    document.body.classList.add("entered");
+    if (loader) {
+      loader.setAttribute("aria-busy", "false");
+      loader.remove();
+    }
+  } else {
+    document.body.classList.add("revealing");
+    if (loader) {
+      loader.setAttribute("aria-busy", "false");
+      loader.classList.add("out");
+    }
+    await wait(1100);
+    document.body.classList.remove("revealing");
+    document.body.classList.add("entered");
+    await wait(900);
+    if (loader) loader.remove();
   }
   if (game) game.stop();
   refreshGlass(document.body);

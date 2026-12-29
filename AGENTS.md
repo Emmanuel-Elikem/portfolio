@@ -25,7 +25,7 @@ On Google AI Studio, pull `main`, add `ADMIN_PASSWORD` in Secrets, and publish. 
 - `js/portrait.js` — frame count and scroll scrub. Draw each jpeg as shot. Do not key out the black or cut the person out. `TOTAL` is the frame count. `whenPortraitReady` resolves after the frames are fetched and the first frame is painted.
 - `js/boot.js` — starts Tableball and the portrait as soon as the local scripts arrive, before Firebase or site data.
 - `js/glass.js` — Liqui refraction kernel: squircle bezel, R/B displacement, baked rim. No pointer light. Chips stay flat. Nested controls inside a sheet do not get a second backdrop filter.
-- `js/main.js` — loads `data/site.json` through `/api/site`, then renders the page. Sheet transitions are `expand`, `rise`, and `iris`. The Tableball loader stays until the opening portrait frame is painted, then the site zooms in.
+- `js/main.js` — loads `data/site.json` through `/api/site`, then renders the page. Sheet transitions are `expand`, `rise`, and `iris`. The Tableball loader stays until the opening portrait frame is painted, then the portrait zooms in and the page follows.
 - `js/admin.js` — the editors, image upload, work on/off, type size and alignment, and save.
 - `js/hero.js` — the Mac-style hero window animation.
 - `js/tableball.js` — the Tableball canvas game. Two lines from `site.json`. Side paddles move up and down. Top and bottom paddles move left and right. Hit pixels stay as ash marks.

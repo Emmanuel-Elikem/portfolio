@@ -25,11 +25,16 @@ html, body {
 
 body { overflow-x: hidden; }
 body.locked { overflow: hidden; }
-body.loading { overflow: hidden; }
+body.loading,
+body.revealing { overflow: hidden; }
 body.loading .top,
 body.loading .mobile-nav,
 body.loading main,
-body.loading #sheet { visibility: hidden; }
+body.loading #sheet,
+body.revealing .top,
+body.revealing .mobile-nav,
+body.revealing main,
+body.revealing #sheet { visibility: hidden; }
 
 .loader {
   position: fixed;
@@ -56,29 +61,30 @@ body.loading #sheet { visibility: hidden; }
 }
 .loader.out {
   pointer-events: none;
-  animation: loader-out 1.05s var(--ease) forwards;
+  animation: loader-out 0.55s var(--ease) forwards;
 }
 @keyframes loader-out {
-  from { opacity: 1; filter: none; transform: none; }
-  to { opacity: 0; filter: blur(12px); transform: scale(1.08); }
+  from { opacity: 1; filter: none; }
+  to { opacity: 0; filter: blur(8px); }
 }
 body.loading #portrait {
-  transform: scale(1.18);
+  transform: scale(1.32);
   transition: none;
 }
+body.revealing #portrait,
 body.entered #portrait {
   transform: scale(1);
-  transition: transform 1.05s var(--ease);
+  transition: transform 2s cubic-bezier(0.16, 0.08, 0.18, 1);
 }
-body.entered .top { animation: fade-in 0.8s var(--ease) both; }
-body.entered main { animation: site-in 1.05s var(--ease) both; }
+body.entered .top { animation: fade-in 0.85s var(--ease) both; }
+body.entered main { animation: site-in 0.95s var(--ease) both; }
 body.entered .hero { animation: none; }
 @keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 @keyframes site-in {
-  from { opacity: 0; filter: blur(10px); transform: scale(1.08); }
+  from { opacity: 0; filter: blur(8px); transform: translateY(18px); }
   to { opacity: 1; filter: none; transform: none; }
 }
 
@@ -632,5 +638,5 @@ main {
   #portrait { transition: none; }
   .window-body { transition: none; }
   .loader.out, body.entered .top, body.entered main, body.entered .hero { animation: none; }
-  body.loading #portrait, body.entered #portrait { transform: none; }
+  body.loading #portrait, body.revealing #portrait, body.entered #portrait { transform: none; transition: none; }
 }
