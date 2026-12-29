@@ -1,9 +1,14 @@
-import { startPortrait, whenPortraitReady } from "./portrait.js?v=load";
 import { mountGlass, refreshGlass } from "./glass.js?v=onerim";
 import { startHeroCode } from "./hero.js?v=grow";
 import { startTableball } from "./tableball.js?v=pads";
-import { hydrateCloudImages, isCloudMedia, loadSiteWithFallback } from "./firebase.js";
 import { normalizeSectionOrder, sectionDisplayLabel, sectionMetaById } from "./site-order.js";
+
+let hydrateCloudImages = async () => {};
+let isCloudMedia = () => false;
+let loadSiteWithFallback = async () => {
+  const response = await fetch("/api/site");
+  return { data: await response.json() };
+};
 
 const ICONS = {
   github: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8a9.5 9.5 0 0 1 2.5.34c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.86v2.76c0 .26.18.58.69.48A10 10 0 0 0 12 2z"/></svg>`,
@@ -434,13 +439,6 @@ function applySectionOrder(site) {
   }
 }
 
-function startLoaderPlay() {
-  const canvas = document.getElementById("loader-tableball");
-  const game = startTableball(canvas, { line1: "AS I BUILD", line2: "I CREATE" });
-  game.play();
-  return game;
-}
-
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -453,7 +451,7 @@ async function dismissLoader(game) {
   if (loader) {
     loader.setAttribute("aria-busy", "false");
     if (!reduce) loader.classList.add("out");
-    await wait(reduce ? 0 : 900);
+    await wait(reduce ? 0 : 1050);
     loader.remove();
   }
   if (game) game.stop();
@@ -461,11 +459,17 @@ async function dismissLoader(game) {
 }
 
 async function boot() {
-  const loaderGame = startLoaderPlay();
-  try {
-    startPortrait();
-  } catch (error) {}
+  const bootState = window.__portfolioBoot || {};
+  const loaderGame = bootState.game;
+  const portraitReady = bootState.whenReady ? bootState.whenReady() : Promise.resolve();
   mountGlass(document.body);
+
+  try {
+    const firebase = await import("./firebase.js");
+    hydrateCloudImages = firebase.hydrateCloudImages;
+    isCloudMedia = firebase.isCloudMedia;
+    loadSiteWithFallback = firebase.loadSiteWithFallback;
+  } catch (error) {}
 
   const { data: site } = await loadSiteWithFallback();
   applySectionOrder(site);
@@ -484,11 +488,11 @@ async function boot() {
   setupNav();
   setupHeroWindow();
   const tableball = site.tableball || { line1: "AS I BUILD", line2: "I CREATE" };
-  loaderGame.setLines(tableball);
+  if (loaderGame) loaderGame.setLines(tableball);
   setupPlay(tableball);
   refreshGlass(document.body);
 
-  await Promise.race([whenPortraitReady(), wait(15000)]);
+  await Promise.race([portraitReady, wait(20000)]);
   await dismissLoader(loaderGame);
 }
 

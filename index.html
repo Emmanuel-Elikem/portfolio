@@ -18,8 +18,12 @@
   <meta name="twitter:image" content="/media/preview.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=load">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Syne:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="preload" href="frames/ezgif-frame-001.jpg" as="image">
+  <link rel="modulepreload" href="js/boot.js?v=ready">
+  <link rel="modulepreload" href="js/tableball.js?v=pads">
+  <link rel="modulepreload" href="js/portrait.js?v=ready">
+  <link rel="stylesheet" href="css/site.css?v=ready">
 </head>
 <body class="loading">
   <div class="loader" id="loader" aria-busy="true" aria-live="polite">
@@ -125,6 +129,7 @@
   </main>
 
   <div id="sheet" aria-hidden="true"></div>
-  <script type="module" src="js/main.js?v=load"></script>
+  <script type="module" src="js/boot.js?v=ready"></script>
+  <script type="module" src="js/main.js?v=ready"></script>
 </body>
 </html>

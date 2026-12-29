@@ -51,16 +51,36 @@ body.loading #sheet { visibility: hidden; }
   width: min(760px, 100%);
   height: min(62vh, 520px);
   border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 .loader.out {
   pointer-events: none;
-  animation: loader-out 0.9s var(--ease) forwards;
+  animation: loader-out 1.05s var(--ease) forwards;
 }
 @keyframes loader-out {
   from { opacity: 1; filter: none; transform: none; }
-  to { opacity: 0; filter: blur(10px); transform: translateY(-28px); }
+  to { opacity: 0; filter: blur(12px); transform: scale(1.08); }
 }
-body.entered .hero { animation: settle 0.9s var(--ease) both; }
+body.loading #portrait {
+  transform: scale(1.18);
+  transition: none;
+}
+body.entered #portrait {
+  transform: scale(1);
+  transition: transform 1.05s var(--ease);
+}
+body.entered .top { animation: fade-in 0.8s var(--ease) both; }
+body.entered main { animation: site-in 1.05s var(--ease) both; }
+body.entered .hero { animation: none; }
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes site-in {
+  from { opacity: 0; filter: blur(10px); transform: scale(1.08); }
+  to { opacity: 1; filter: none; transform: none; }
+}
 
 a { color: inherit; text-decoration: none; }
 button, a { font: inherit; }
@@ -611,5 +631,6 @@ main {
   .reveal, #sheet.rise .panel, #sheet.expand .panel, #sheet.iris .panel { animation: none; }
   #portrait { transition: none; }
   .window-body { transition: none; }
-  .loader.out, body.entered .hero { animation: none; }
+  .loader.out, body.entered .top, body.entered main, body.entered .hero { animation: none; }
+  body.loading #portrait, body.entered #portrait { transform: none; }
 }

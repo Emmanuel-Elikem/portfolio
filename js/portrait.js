@@ -19,14 +19,20 @@ let uploadedA = -1;
 let uploadedB = -1;
 let lastPainted = -1;
 let blobsReady = false;
+let openingReady = false;
 let paintedOnce = false;
 let readyResolve = null;
 const readyPromise = new Promise((resolve) => {
   readyResolve = resolve;
 });
 
+function openingPainted() {
+  if (lastPainted === 0 && bitmaps[0]) return true;
+  return blobsReady && paintedOnce && !blobs[0];
+}
+
 function markReady() {
-  if (!blobsReady || !paintedOnce || !readyResolve) return;
+  if (!openingReady || !openingPainted() || !readyResolve) return;
   readyResolve();
   readyResolve = null;
 }
@@ -165,6 +171,28 @@ async function decodeFrame(index) {
     return;
   }
   bitmaps[index] = raw;
+}
+
+async function decodeOpening(index) {
+  const blob = await blobFor(index);
+  if (!blob || bitmaps[index]) return;
+  const raw = await createImageBitmap(blob);
+  if (bitmaps[index]) {
+    raw.close();
+    return;
+  }
+  bitmaps[index] = raw;
+}
+
+async function prepareOpening() {
+  try {
+    await decodeOpening(0);
+    await decodeOpening(1);
+  } catch (error) {}
+  openingReady = !!bitmaps[0] || (blobsReady && !blobs[0]);
+  const canvas = document.getElementById("portrait");
+  if (canvas && gl) paint(canvas);
+  markReady();
 }
 
 function schedule() {
@@ -312,14 +340,23 @@ export function startPortrait() {
   setup(canvas);
   schedule();
   requestAnimationFrame(frame);
+  prepareOpening();
   warmBlobs().finally(() => {
     blobsReady = true;
-    markReady();
+    prepareOpening();
   });
 }
 
 export function whenPortraitReady() {
   return readyPromise;
+}
+
+export function flushPortrait() {
+  const canvas = document.getElementById("portrait");
+  if (!canvas || !gl) return false;
+  paint(canvas);
+  gl.finish();
+  return openingPainted();
 }
 
 export function portraitProgress() {
