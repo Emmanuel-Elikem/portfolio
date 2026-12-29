@@ -108,10 +108,12 @@ body.zoomed #portrait { transform: scale(1.35); }
   padding: 0 12px;
 }
 
-.menu span {
+.menu span:not(.lq-layer) {
   display: block;
+  width: 100%;
   height: 1.5px;
   background: #fff;
+  border-radius: 1px;
 }
 
 .mobile-nav {
@@ -253,7 +255,7 @@ main {
 }
 .work-card, .exp-card, .stack-row, .cert, .play-frame { text-align: left; }
 
-.work-grid, .exp-grid { display: grid; gap: 14px; }
+.work-grid, .exp-grid { display: grid; gap: 14px; align-items: start; }
 
 .work-card { padding: 16px; }
 .work-top, .row, .detail-head {
@@ -299,6 +301,32 @@ main {
   color: inherit;
   cursor: pointer;
   border: 0;
+  align-items: flex-start;
+}
+.exp-card.has-media {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.exp-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+}
+.card-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #050505;
+}
+.card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .logo {
   flex: 0 0 72px;
@@ -315,7 +343,7 @@ main {
 .exp-copy { min-width: 0; display: grid; gap: 4px; }
 .exp-card strong { font-size: 20px; }
 .exp-card em { font-style: normal; color: var(--muted); }
-.blurb { display: block; margin-top: 6px; }
+.blurb { display: block; margin-top: 2px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .chip {

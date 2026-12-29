@@ -2,6 +2,8 @@ import { startPortrait } from "./portrait.js?v=scrub";
 import { mountGlass, refreshGlass } from "./glass.js?v=onerim";
 import { startHeroCode } from "./hero.js?v=grow";
 import { startTableball } from "./tableball.js?v=pads";
+import { hydrateCloudImages, isCloudMedia, loadSiteWithFallback } from "./firebase.js";
+import { normalizeSectionOrder, sectionDisplayLabel, sectionMetaById } from "./site-order.js";
 
 const ICONS = {
   github: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8a9.5 9.5 0 0 1 2.5.34c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.86v2.76c0 .26.18.58.69.48A10 10 0 0 0 12 2z"/></svg>`,
@@ -29,12 +31,25 @@ function styleOf(owner, key) {
 
 const ALLOWED_ALIGNS = new Set(["left", "center", "right"]);
 
+const BLANK_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 function safeUrl(url, allowMailto = false) {
   const value = String(url ?? "").trim();
   if (!value) return "";
+  if (/^cloud-media:\/\/[a-zA-Z0-9_-]{1,128}$/.test(value)) return value;
   if (/^(https?:\/\/|\/|media\/|frames\/|css\/|js\/)/i.test(value)) return value;
   if (allowMailto && /^mailto:/i.test(value)) return value;
   return "";
+}
+
+function imgTag(rawSrc, alt = "", extraAttrs = "") {
+  const src = safeUrl(rawSrc);
+  if (!src) return "";
+  const attrs = extraAttrs ? " " + extraAttrs : "";
+  if (isCloudMedia(src)) {
+    return `<img src="${BLANK_IMG}" data-cloud-media="${escapeHtml(src)}" alt="${escapeHtml(alt)}"${attrs}>`;
+  }
+  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"${attrs}>`;
 }
 
 function styleAttr(style) {
@@ -92,8 +107,8 @@ function socials(root, profile) {
 }
 
 function plate(project) {
-  const shot = safeUrl(project.shot);
-  if (shot) return `<img src="${escapeHtml(shot)}" alt="${escapeHtml(project.title)}">`;
+  const img = imgTag(project.shot, project.title);
+  if (img) return img;
   return marks[project.mark] || marks.grid;
 }
 
@@ -134,9 +149,10 @@ function projectSheet(project) {
   `;
 }
 
-function logoBlock(item) {
-  const src = safeUrl(item.image || item.logo);
-  if (src) return `<span class="logo"><img src="${escapeHtml(src)}" alt=""></span>`;
+function logoBlock(item, preferMarkOverPhoto = false) {
+  const src = preferMarkOverPhoto ? item.logo : (item.image || item.logo);
+  const img = imgTag(src, "");
+  if (img) return `<span class="logo">${img}</span>`;
   return `<span class="logo mark">${escapeHtml(item.mark || "•")}</span>`;
 }
 
@@ -144,27 +160,47 @@ function fillCards(id, rows, mode) {
   const root = document.getElementById(id);
   root.innerHTML = "";
   rows.forEach((item) => {
+    const hasPhoto = Boolean(safeUrl(item.image));
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "exp-card glass reveal";
-    button.innerHTML = `
-      ${logoBlock(item)}
-      <span class="exp-copy">
-        <strong style="${styleAttr(styleOf(item, "role"))}">${escapeHtml(item.role)}</strong>
-        <em style="${styleAttr(styleOf(item, "org"))}">${escapeHtml(item.org)}</em>
-        <span class="mono" style="${styleAttr(styleOf(item, "dates"))}">${escapeHtml(item.dates)}</span>
-        <span class="blurb" style="${styleAttr(styleOf(item, "text"))}">${escapeHtml(item.text)}</span>
-        <span class="chips">${(item.chips || []).map((chip) => `<span class="chip">${escapeHtml(chip)}</span>`).join("")}</span>
-      </span>
-    `;
+    button.className = hasPhoto ? "exp-card has-media glass reveal" : "exp-card glass reveal";
+    const chipsHtml = (item.chips || []).map((chip) => `<span class="chip">${escapeHtml(chip)}</span>`).join("");
+    const blurbHtml = `<span class="blurb" style="${styleAttr(styleOf(item, "text"))}">${escapeHtml(item.text)}</span>`;
+
+    if (hasPhoto) {
+      const photoHtml = imgTag(item.image, item.role || item.org || "");
+      button.innerHTML = `
+        <span class="exp-head">
+          ${logoBlock(item, true)}
+          <span class="exp-copy">
+            <strong style="${styleAttr(styleOf(item, "role"))}">${escapeHtml(item.role)}</strong>
+            <em style="${styleAttr(styleOf(item, "org"))}">${escapeHtml(item.org)}</em>
+            <span class="mono" style="${styleAttr(styleOf(item, "dates"))}">${escapeHtml(item.dates)}</span>
+          </span>
+        </span>
+        <span class="card-photo">${photoHtml}</span>
+        ${blurbHtml}
+        <span class="chips">${chipsHtml}</span>
+      `;
+    } else {
+      button.innerHTML = `
+        ${logoBlock(item)}
+        <span class="exp-copy">
+          <strong style="${styleAttr(styleOf(item, "role"))}">${escapeHtml(item.role)}</strong>
+          <em style="${styleAttr(styleOf(item, "org"))}">${escapeHtml(item.org)}</em>
+          <span class="mono" style="${styleAttr(styleOf(item, "dates"))}">${escapeHtml(item.dates)}</span>
+          ${blurbHtml}
+          <span class="chips">${chipsHtml}</span>
+        </span>
+      `;
+    }
     button.addEventListener("click", () => openSheet(button, mode, detailSheet(item)));
     root.appendChild(button);
   });
 }
 
 function detailSheet(item) {
-  const imgSrc = safeUrl(item.image);
-  const photo = imgSrc ? `<img class="sheet-photo" src="${escapeHtml(imgSrc)}" alt="">` : "";
+  const photo = imgTag(item.image, "", 'class="sheet-photo"');
   const href = safeUrl(item.href);
   const link = href ? `<a class="btn glass" href="${escapeHtml(href)}" target="_blank" rel="noreferrer">Open</a>` : "";
   return `
@@ -185,8 +221,8 @@ function fillStack(stack) {
     const row = document.createElement("div");
     row.className = "stack-row glass reveal";
     row.innerHTML = `<h3 style="${styleAttr(styleOf(group, "label"))}">${escapeHtml(group.label)}</h3><ul>${(group.items || []).map((item) => {
-      const iconSrc = safeUrl(item.icon);
-      return `<li><span class="chip">${iconSrc ? `<img src="${escapeHtml(iconSrc)}" alt="">` : ""}${escapeHtml(item.name)}</span></li>`;
+      const iconImg = imgTag(item.icon, "");
+      return `<li><span class="chip">${iconImg}${escapeHtml(item.name)}</span></li>`;
     }).join("")}</ul>`;
     root.appendChild(row);
   });
@@ -196,15 +232,16 @@ function fillCerts(certs) {
   const root = document.getElementById("cert-flow");
   root.innerHTML = "";
   certs.forEach((cert) => {
-    const certSrc = safeUrl(cert.src);
-    if (!certSrc) return;
+    const thumb = imgTag(cert.src, cert.label);
+    if (!thumb) return;
+    const full = imgTag(cert.src, cert.label, 'style="width:100%;border-radius:28px;margin-top:14px"');
     const button = document.createElement("button");
     button.type = "button";
     button.className = "cert glass";
-    button.innerHTML = `<img src="${escapeHtml(certSrc)}" alt="${escapeHtml(cert.label)}">` + `<span style="${styleAttr(styleOf(cert, "label"))}">${escapeHtml(cert.label)}</span>`;
+    button.innerHTML = thumb + `<span style="${styleAttr(styleOf(cert, "label"))}">${escapeHtml(cert.label)}</span>`;
     button.addEventListener("click", () => openSheet(button, "iris", `
       <div class="row"><span class="mono">${escapeHtml(cert.label)}</span><button class="close glass" type="button" data-close>Close</button></div>
-      <img src="${escapeHtml(certSrc)}" alt="${escapeHtml(cert.label)}" style="width:100%;border-radius:28px;margin-top:14px">
+      ${full}
     `));
     root.appendChild(button);
   });
@@ -246,6 +283,7 @@ function openSheet(from, mode, html) {
   );
   sheet.querySelector("[data-close]").addEventListener("click", closeSheet);
   sheet.addEventListener("click", onBackdrop);
+  hydrateCloudImages(sheet);
   refreshGlass(sheet);
 }
 
@@ -353,9 +391,52 @@ function applyProfile(profile) {
   if (copy) copy.textContent = "© 2026 · " + (profile.site || "").replace(/^https?:\/\//, "");
 }
 
+function applySectionOrder(site) {
+  const main = document.querySelector("main");
+  const footer = main ? main.querySelector("footer.foot") : null;
+  const order = normalizeSectionOrder(site && site.sectionOrder);
+  if (main) {
+    order.forEach((id) => {
+      const section = document.getElementById(id);
+      if (section && section.parentElement === main) {
+        if (footer) main.insertBefore(section, footer);
+        else main.appendChild(section);
+      }
+    });
+  }
+
+  const desktopNav = document.querySelector(".nav-links");
+  if (desktopNav) {
+    desktopNav.innerHTML = "";
+    order.slice(0, 3).forEach((id) => {
+      const meta = sectionMetaById(id);
+      if (!meta) return;
+      const a = document.createElement("a");
+      a.href = meta.navHref;
+      a.textContent = meta.shortLabel || sectionDisplayLabel(id, site && site.copy);
+      desktopNav.appendChild(a);
+    });
+  }
+
+  const mobileNav = document.getElementById("mobile-nav");
+  if (mobileNav) {
+    const cvLink = mobileNav.querySelector("a[download]");
+    mobileNav.querySelectorAll("a:not([download])").forEach((el) => el.remove());
+    order.forEach((id) => {
+      const meta = sectionMetaById(id);
+      if (!meta) return;
+      const a = document.createElement("a");
+      a.href = meta.navHref;
+      a.textContent = sectionDisplayLabel(id, site && site.copy);
+      if (cvLink) mobileNav.insertBefore(a, cvLink);
+      else mobileNav.appendChild(a);
+    });
+  }
+}
+
 async function boot() {
-  const response = await fetch("/api/site", { cache: "no-store" });
-  const site = await response.json();
+  const { data: site } = await loadSiteWithFallback();
+  applySectionOrder(site);
   applyProfile(site.profile);
   applyCopy(site);
   socials(document.getElementById("hero-socials"), site.profile);
@@ -365,6 +446,7 @@ async function boot() {
   fillCards("research-list", site.research || [], "expand");
   fillStack(site.stack || []);
   fillCerts(site.certs || []);
+  hydrateCloudImages(document.body);
   setupNav();
   setupHeroWindow();
   setupPlay(site.tableball || { line1: "AS I BUILD", line2: "I CREATE" });

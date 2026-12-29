@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Admin · Emmanuel Nettey</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/media/preview.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
@@ -12,34 +14,72 @@
 </head>
 <body class="admin">
   <header class="top glass">
-    <a class="brand" href="/">Emmanuel Nettey</a>
+    <div class="admin-brand-row">
+      <button class="menu glass" id="admin-menu" type="button" aria-expanded="false" aria-controls="admin-drawer" aria-label="Open section menu" hidden>
+        <span></span><span></span><span></span>
+      </button>
+      <a class="brand" href="/">Emmanuel Nettey</a>
+      <span class="mono admin-pill">Admin</span>
+    </div>
     <div class="top-actions">
+      <button class="btn glass save-btn" id="header-save" type="button" hidden>Save</button>
       <a class="cv glass" href="/">View site</a>
       <button class="btn glass" id="logout" type="button" hidden>Log out</button>
     </div>
   </header>
 
+  <div class="admin-drawer glass" id="admin-drawer" hidden>
+    <div class="drawer-head">
+      <span class="mono">Sections</span>
+      <button class="close glass" id="drawer-close" type="button">Close</button>
+    </div>
+    <nav class="drawer-nav" id="drawer-nav" aria-label="Admin sections"></nav>
+  </div>
+
   <main class="admin-main">
     <section class="login glass" id="login">
       <p class="mono">Admin</p>
       <h1>Sign in</h1>
-      <form id="login-form">
-        <label>
-          Password
-          <input id="password" name="password" type="password" autocomplete="current-password" required>
-        </label>
-        <button class="btn glass" type="submit">Enter</button>
+      <p class="status">Sign in with your admin Google account to save changes directly to Firestore so deployments never overwrite them.</p>
+      <div id="login-form">
+        <button class="btn glass" id="google-signin" type="button">Sign in with Google</button>
         <p class="status" id="login-status"></p>
-      </form>
+      </div>
     </section>
 
-    <section id="editor" hidden>
-      <div class="admin-bar">
-        <h1>Site editor</h1>
-        <button class="btn glass" id="save" type="button">Save</button>
+    <section class="editor-shell" id="editor" hidden>
+      <aside class="admin-sidebar glass" aria-label="Admin sections">
+        <div class="sidebar-head">
+          <p class="mono">Workspace</p>
+          <h2>Site editor</h2>
+        </div>
+        <nav class="sidebar-nav" id="sidebar-nav"></nav>
+      </aside>
+
+      <div class="admin-workspace">
+        <div class="admin-bar glass">
+          <div class="bar-copy">
+            <button class="section-picker-btn" id="mobile-section-trigger" type="button" aria-expanded="false" aria-controls="admin-drawer">
+              <span class="mono">Editing section · Tap to switch</span>
+              <strong id="active-section-title">Layout &amp; Order</strong>
+            </button>
+            <p class="status" id="save-status"></p>
+          </div>
+          <div class="top-actions bar-actions">
+            <button class="btn glass save-btn primary-save" id="save" type="button">Save to cloud</button>
+          </div>
+        </div>
+
+        <div id="panels"></div>
       </div>
-      <p class="status" id="save-status"></p>
-      <div id="panels"></div>
+
+      <div class="admin-dock glass" id="admin-dock">
+        <div class="dock-status">
+          <span class="dirty-dot" id="dirty-dot" aria-hidden="true"></span>
+          <span class="status" id="dock-status-text">All changes synced</span>
+        </div>
+        <button class="btn glass save-btn primary-save" id="dock-save" type="button">Save to cloud</button>
+      </div>
     </section>
   </main>
 

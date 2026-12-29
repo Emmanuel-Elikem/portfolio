@@ -1,0 +1,162 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Live portfolio configuration edited through /admin that overrides the bundled static data/site.json across deployments.",
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "object",
+          "description": "Public portfolio owner profile metadata (name, kicker, lede, public contact email, social links, resume path, typography styles)."
+        },
+        "copy": {
+          "type": "object",
+          "description": "Section heading strings for Work, Experience, Stack, Research, Certificates, and Tableball."
+        },
+        "type": {
+          "type": "object",
+          "description": "Optional font size and text alignment overrides for section headings."
+        },
+        "proof": {
+          "type": "array",
+          "description": "Up to 20 highlight proof cards."
+        },
+        "work": {
+          "type": "array",
+          "description": "Up to 50 selected work project cards."
+        },
+        "experience": {
+          "type": "array",
+          "description": "Up to 50 experience entries."
+        },
+        "research": {
+          "type": "array",
+          "description": "Up to 50 research entries."
+        },
+        "stack": {
+          "type": "array",
+          "description": "Up to 30 technology stack groups."
+        },
+        "certs": {
+          "type": "array",
+          "description": "Up to 50 certificate entries."
+        },
+        "tableball": {
+          "type": "object",
+          "description": "Tableball widget display text and sizing configuration."
+        },
+        "sectionOrder": {
+          "type": "array",
+          "description": "Ordered list of portfolio section IDs (work, experience, stack, research, certs, play)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the live config document was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest admin save."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified admin who performed the write."
+        }
+      },
+      "required": [
+        "profile",
+        "copy",
+        "type",
+        "proof",
+        "work",
+        "experience",
+        "research",
+        "stack",
+        "certs",
+        "tableball",
+        "createdAt",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Immutable WebP-converted portfolio image uploaded via /admin and referenced from SiteConfig as cloud-media://<mediaId>.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Original sanitized filename with .webp extension."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/webp"],
+          "description": "Always image/webp."
+        },
+        "dataUrl": {
+          "type": "string",
+          "maxLength": 600000,
+          "pattern": "^data:image/webp;base64,[A-Za-z0-9+/=]+$",
+          "description": "Compressed WebP data URL strictly bounded below Firestore document limits."
+        },
+        "width": {
+          "type": "integer",
+          "description": "Image width in pixels (1-4096)."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Image height in pixels (1-4096)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when uploaded."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified admin who uploaded the image."
+        }
+      },
+      "required": ["name", "mimeType", "dataUrl", "width", "height", "createdAt", "createdBy"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-provisioned admin allowlist entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Admin email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site/{siteId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Stores the canonical live portfolio document at /site/live. Publicly readable via single-document get, writable only by verified admins."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Stores immutable WebP-converted portfolio images uploaded through /admin. Public single-document get by ID; admin-only create and delete."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Stores trusted admin UIDs for role lookup. Readable only by the matching signed-in user; client writes are denied."
+    }
+  }
+}

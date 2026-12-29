@@ -2,6 +2,7 @@ import crypto from "crypto";
 import express from "express";
 import fs from "fs";
 import path from "path";
+import sharp from "sharp";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,7 +33,7 @@ const staticOptions = {
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-app.use(express.json({ limit: "8mb" }));
+app.use(express.json({ limit: "15mb" }));
 app.use("/css", express.static(path.join(__dirname, "css"), staticOptions));
 app.use("/js", express.static(path.join(__dirname, "js"), staticOptions));
 app.use("/frames", express.static(path.join(__dirname, "frames"), { ...staticOptions, maxAge: "1d" }));
@@ -155,12 +156,32 @@ app.get("/favicon.ico", (_req, res) => {
   res.sendFile(path.join(__dirname, "favicon.ico"));
 });
 
+app.get("/firebase-applet-config.json", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.sendFile(path.join(__dirname, "firebase-applet-config.json"));
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
 });
 
-app.get(["/", "/index.html"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+function resolveRequestOrigin(req) {
+  const rawProto = String(req.headers["x-forwarded-proto"] || req.protocol || "https").split(",")[0].trim().toLowerCase();
+  const proto = rawProto === "http" ? "http" : "https";
+  const rawHost = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  const cleanHost = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(rawHost) ? rawHost : "";
+  return cleanHost ? `${proto}://${cleanHost}` : "";
+}
+
+app.get(["/", "/index.html"], (req, res) => {
+  const origin = resolveRequestOrigin(req);
+  let html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  if (origin) {
+    html = html
+      .replace(/content="\/media\/preview\.jpg"/g, `content="${origin}/media/preview.jpg"`)
+      .replace("</head>", `  <meta property="og:url" content="${origin}/">\n</head>`);
+  }
+  res.type("html").send(html);
 });
 
 app.get(["/admin", "/admin.html"], (_req, res) => {
@@ -254,6 +275,57 @@ app.post("/api/upload", verifyOriginOrHeader, requireAuth, (req, res) => {
   }
   fs.writeFileSync(dest, Buffer.from(match[2], "base64"));
   res.json({ path: "media/uploads/" + name });
+});
+
+app.post("/api/convert-webp", verifyOriginOrHeader, async (req, res) => {
+  const data = req.body && req.body.data;
+  const match = typeof data === "string" && data.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) {
+    res.status(400).json({ error: "Invalid image" });
+    return;
+  }
+  const inputBuffer = Buffer.from(match[2], "base64");
+  if (!inputBuffer.length || inputBuffer.length > 12 * 1024 * 1024) {
+    res.status(400).json({ error: "Image is empty or too large (max 12MB)" });
+    return;
+  }
+
+  try {
+    const attempts = [
+      { maxDim: 1400, quality: 80 },
+      { maxDim: 1200, quality: 70 },
+      { maxDim: 1000, quality: 60 },
+      { maxDim: 800, quality: 50 },
+    ];
+    let best = null;
+    for (const { maxDim, quality } of attempts) {
+      const { data: outBuf, info } = await sharp(inputBuffer, { limitInputPixels: 40_000_000 })
+        .rotate()
+        .resize({ width: maxDim, height: maxDim, fit: "inside", withoutEnlargement: true })
+        .webp({ quality })
+        .toBuffer({ resolveWithObject: true });
+
+      const dataUrl = "data:image/webp;base64," + outBuf.toString("base64");
+      best = {
+        dataUrl,
+        mimeType: "image/webp",
+        width: Math.max(1, Math.round(info.width || 1)),
+        height: Math.max(1, Math.round(info.height || 1)),
+        bytes: outBuf.length,
+      };
+      if (dataUrl.length <= 550000) break;
+    }
+
+    if (!best || best.dataUrl.length > 580000) {
+      res.status(413).json({ error: "Image could not be compressed small enough for cloud storage" });
+      return;
+    }
+
+    res.json(best);
+  } catch (error) {
+    console.error("WebP conversion failed:", error);
+    res.status(400).json({ error: "Unsupported or corrupted image file" });
+  }
 });
 
 app.listen(PORT, HOST, () => {

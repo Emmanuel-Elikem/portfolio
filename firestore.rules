@@ -1,0 +1,178 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'leunammeyetten@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidMapList(listVal, maxLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || listVal[0] is map);
+    }
+
+    function isValidSectionOrder(order) {
+      return order is list
+        && order.size() <= 10
+        && (order.size() == 0 || order[0] is string);
+    }
+
+    function isValidProfile(profile) {
+      return profile is map
+        && profile.keys().hasAll(['name', 'kicker', 'lede', 'email', 'linkedin', 'github', 'site', 'cv', 'whatsapp'])
+        && profile.keys().hasOnly(['name', 'kicker', 'lede', 'email', 'linkedin', 'github', 'site', 'cv', 'whatsapp', 'styles'])
+        && isBoundedString(profile.name, 200)
+        && isBoundedString(profile.kicker, 300)
+        && isBoundedString(profile.lede, 1500)
+        && isBoundedString(profile.email, 254)
+        && isBoundedString(profile.linkedin, 500)
+        && isBoundedString(profile.github, 500)
+        && isBoundedString(profile.site, 500)
+        && isBoundedString(profile.cv, 500)
+        && isBoundedString(profile.whatsapp, 100)
+        && (!('styles' in profile) || profile.styles is map);
+    }
+
+    function isValidTableball(tb) {
+      return tb is map
+        && tb.keys().hasAll(['line1', 'line2'])
+        && tb.keys().hasOnly(['line1', 'line2', 'size1', 'size2'])
+        && isBoundedString(tb.line1, 200)
+        && isBoundedString(tb.line2, 200)
+        && (!('size1' in tb) || tb.size1 is number || isBoundedString(tb.size1, 20))
+        && (!('size2' in tb) || tb.size2 is number || isBoundedString(tb.size2, 20));
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'profile', 'copy', 'type', 'proof', 'work',
+          'experience', 'research', 'stack', 'certs', 'tableball',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'profile', 'copy', 'type', 'proof', 'work',
+          'experience', 'research', 'stack', 'certs', 'tableball',
+          'sectionOrder', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && (!('sectionOrder' in data) || isValidSectionOrder(data.sectionOrder))
+        && isValidProfile(data.profile)
+        && data.copy is map
+        && data.copy.keys().size() <= 20
+        && data.type is map
+        && data.type.keys().size() <= 20
+        && isValidMapList(data.proof, 20)
+        && isValidMapList(data.work, 50)
+        && isValidMapList(data.experience, 50)
+        && isValidMapList(data.research, 50)
+        && isValidMapList(data.stack, 30)
+        && isValidMapList(data.certs, 50)
+        && isValidTableball(data.tableball)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll(['name', 'mimeType', 'dataUrl', 'width', 'height', 'createdAt', 'createdBy'])
+        && data.keys().hasOnly(['name', 'mimeType', 'dataUrl', 'width', 'height', 'createdAt', 'createdBy'])
+        && isBoundedString(data.name, 200)
+        && data.mimeType == 'image/webp'
+        && isBoundedString(data.dataUrl, 600000)
+        && data.dataUrl.matches('^data:image/webp;base64,[A-Za-z0-9+/=]+$')
+        && data.width is int && data.width > 0 && data.width <= 4096
+        && data.height is int && data.height > 0 && data.height <= 4096
+        && data.createdAt is timestamp
+        && data.createdAt == request.time
+        && isValidId(data.createdBy)
+        && data.createdBy == request.auth.uid;
+    }
+
+    // Live portfolio config document (/site/live)
+    match /site/{siteId} {
+      allow get: if isValidId(siteId) && siteId == 'live';
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(siteId)
+        && siteId == 'live'
+        && isValidSiteConfig(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(siteId)
+        && siteId == 'live'
+        && isValidSiteConfig(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'profile', 'copy', 'type', 'proof', 'work',
+          'experience', 'research', 'stack', 'certs', 'tableball',
+          'sectionOrder', 'updatedAt', 'updatedBy'
+        ])
+        && isAdmin();
+
+      allow delete: if false;
+    }
+
+    // Immutable WebP images uploaded through /admin (/media/{mediaId})
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(mediaId)
+        && isValidMediaAsset(incoming())
+        && isAdmin();
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isVerifiedUser() && isValidId(mediaId) && isAdmin();
+    }
+
+    // Trusted admin lookup documents
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isVerifiedUser() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

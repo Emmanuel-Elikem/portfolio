@@ -24,6 +24,14 @@
       }
     }
   },
+  "sectionOrder": [
+    "work",
+    "experience",
+    "stack",
+    "research",
+    "certs",
+    "play"
+  ],
   "copy": {
     "workKicker": "Personal",
     "work": "Selected work",
